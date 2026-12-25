@@ -1,105 +1,115 @@
-// iPhone duman testi: derlenmiş uygulamayı iPhone 13 emülasyonunda baştan sona dener.
-// Kullanım: npm run build && npx vite preview --port 4173 &  →  npm run smoke [URL] [çıktı-klasörü]
+// iPhone duman testi: derlenmiş oyunu iPhone 13 emülasyonunda, ekrana dokunarak baştan sona oynar.
+// Kullanım: npm run build && npx vite preview --port 4173 &  →  npm run smoke [iyi|kotu] [çıktı-klasörü] [light|dark]
 import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
+import { createServer } from 'vite';
 
 // Playwright proje bağımlılığı değil; ortamda kurulu olanı kullanır.
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
-
-const URL = process.argv[2] ?? 'http://localhost:4173/fitness/';
+const TARZ = process.argv[2] ?? 'iyi';
 const OUT = process.argv[3] ?? 'smoke-out';
+const TEMA = process.argv[4] ?? 'light';
 await mkdir(OUT, { recursive: true });
 
-const failures = [];
-const check = (ok, msg) => { console.log(`${ok ? '✓' : '✗'} ${msg}`); if (!ok) failures.push(msg); };
+const vite = await createServer({ server: { middlewareMode: true, hmr: false, ws: false, watch: null }, appType: 'custom', logLevel: 'error' });
+const { oyun } = await vite.ssrLoadModule('/src/content/index.ts');
+const { USTALAR } = await vite.ssrLoadModule('/src/content/ustalar.ts');
+await vite.close();
 
+const failures = [];
+const check = (ok, msg) => { if (!ok) { failures.push(msg); console.log(`✗ ${msg}`); } };
 const browser = await chromium.launch();
-const context = await browser.newContext({ ...devices['iPhone 13'] });
+const context = await browser.newContext({ ...devices['iPhone 13'], colorScheme: TEMA, reducedMotion: 'reduce' });
 const page = await context.newPage();
+page.setDefaultTimeout(4000);
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-page.on('dialog', (d) => d.accept());
 
-const noOverflow = async (where) => check(
-  await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${where}: yatay taşma yok`);
-/** Öğe 5 sn içinde görünür olursa true. */
-const visible = (locator) => locator.waitFor({ state: 'visible', timeout: 5000 }).then(() => true, () => false);
-const tab = (name) => page.getByRole('navigation').getByRole('button', { name }).click();
+const durum = () => page.evaluate(() => JSON.parse(localStorage.getItem('santiye-kayit-v1')));
+const dokun = (ad, tam = true) => page.getByRole('button', { name: ad, exact: tam }).click();
+const resim = (ad) => page.screenshot({ path: `${OUT}/${TEMA}-${ad}.png`, fullPage: true });
+const denetle = async (yer) => {
+  const sorun = await page.evaluate(() => {
+    const s = [];
+    if (document.documentElement.scrollWidth > window.innerWidth) s.push('yatay taşma');
+    for (const b of document.querySelectorAll('button, summary')) {
+      const r = b.getBoundingClientRect();
+      if (r.height < 44) s.push(`küçük düğme (${Math.round(r.height)}px): ${b.textContent}`);
+    }
+    if (/\{[a-zA-Z0-9:]+\}|undefined|NaN/.test(document.body.innerText)) s.push('dolmamış metin');
+    return s;
+  });
+  for (const x of sorun) check(false, `${yer}: ${x}`);
+};
+const kaliteSirasi = { iyi: 0, idare: 1, kotu: 2 };
 
-// 1) Kurulum
-await page.goto(URL);
-for (const b of ['Sarı', 'Kırmızı', 'Siyah']) {
-  await page.getByLabel('Bant adı').fill(b);
-  await page.getByRole('button', { name: 'Ekle' }).click();
-}
-await page.getByRole('button', { name: 'İleri' }).click();
-await page.getByLabel('Kademe sayısı').fill('10');
-await page.getByRole('button', { name: 'İleri' }).click();
-await page.getByLabel('Kalori (kcal)').fill('2200');
-await page.getByLabel('Protein (g)').fill('160');
-await page.getByLabel('Karbonhidrat (g)').fill('220');
-await page.getByLabel('Yağ (g)').fill('70');
-await page.getByRole('button', { name: 'Bitir' }).click();
-check(await visible(page.getByText('Sıradaki: Antrenman A (7 hareket)')), 'kurulum sonrası Bugün ekranı açıldı');
+await page.goto('http://localhost:4173/fitness/');
+await page.getByRole('heading', { level: 1 }).waitFor();
+let olaySayisi = 0;
+const cekildi = new Set();
+const birKez = async (ad) => { if (!cekildi.has(ad)) { cekildi.add(ad); await resim(ad); } };
 
-// 2) Antrenman
-await page.getByRole('button', { name: 'Başla', exact: true }).click();
-await page.getByRole('heading', { name: 'Antrenman A' }).waitFor();
-// Varsayılan: barfiks barı yok → barfiksin yerine bantlı eğilerek row.
-await page.getByRole('button', { name: 'Bantlı eğilerek row (Kırmızı)' }).click();
-for (const i of [1, 2, 3]) await page.getByRole('button', { name: `Bantlı eğilerek row set ${i}` }).click();
-await page.getByLabel('Başlangıç seviyeni seç').first().selectOption({ label: 'Eğimli şınav – 6. kademe' });
-for (const i of [1, 2, 3]) await page.getByRole('button', { name: `Şınav set ${i}` }).click();
-await page.getByRole('button', { name: 'Bitir' }).click();
-await page.getByRole('heading', { name: /Antrenman bitti/ }).waitFor();
-check(await visible(page.locator('.result-row', { hasText: 'Bantlı eğilerek row' }).getByText('Sonraki sefer: 3×9')), 'bantlı row hedefi 8 → 9 tekrara çıktı');
-await page.getByRole('button', { name: 'Tamam' }).click();
-
-// 3) Öğün
-await tab('Beslenme');
-await page.getByRole('button', { name: '+ Öğün ekle' }).click();
-await page.getByLabel('Ad (isteğe bağlı)').fill('Yulaf ezmesi');
-await page.getByLabel('Kalori (kcal)').fill('420');
-await page.getByLabel('Protein (g)').fill('22,5');
-await page.getByRole('button', { name: 'Kaydet' }).click();
-await page.getByText('420 / 2200 kcal').waitFor();
-
-// 4) Yenile → veriler duruyor mu?
-await page.reload();
-await page.getByText('Sıradaki: Antrenman B (7 hareket)').waitFor();
-check(await visible(page.getByText('420 / 2200 kcal')), 'yenilemeden sonra öğün duruyor');
-check(await visible(page.getByText('22,5 / 160 g')), 'yenilemeden sonra protein (virgüllü) duruyor');
-await tab('İlerleme');
-await page.getByRole('button', { name: 'Bantlı eğilerek row' }).click();
-check(await visible(page.getByRole('list', { name: 'Bantlı eğilerek row geçmişi' }).getByText('8, 8, 8')), 'bantlı row geçmişi kayıtlı');
-
-// 5) Ekran görüntüleri: dört sekme × açık/koyu
-for (const scheme of ['light', 'dark']) {
-  await page.emulateMedia({ colorScheme: scheme });
-  for (const [name, file] of [['Bugün', 'bugun'], ['Antrenman', 'antrenman'], ['Beslenme', 'beslenme'], ['İlerleme', 'ilerleme']]) {
-    await tab(name);
-    await page.waitForTimeout(400); // çubuk animasyonları
-    await page.screenshot({ path: `${OUT}/${file}-${scheme}.png`, fullPage: true });
-    await noOverflow(`${name} (${scheme})`);
+for (let i = 0; i < 700; i++) {
+  const d = await durum();
+  if (d.bitti) break;
+  if (d.olayKuyrugu.length) { olaySayisi++; await denetle('olay'); await birKez('olay'); await dokun('Öde ve devam et'); continue; }
+  const a = oyun.bolumler[d.bolum].adimlar[d.adim];
+  await denetle(a.id);
+  if (a.tur === 'bilgi' || d.adimBitti) { if (d.adimBitti) await birKez(`${a.tur}-sonuc`); await dokun('Devam'); continue; }
+  if (d.denemeSayisi === 0) await birKez(a.tur);
+  if (['tesisatci-cagir', 'kolon-etriye', 'iskan-sirasi'].includes(a.id)) await birKez(a.id);
+  switch (a.tur) {
+    case 'cagir': {
+      const kalan = a.secenekler.filter((s) => !d.denenen.includes(s.usta));
+      const s = (TARZ === 'kotu' && kalan.find((x) => !x.dogru)) || kalan.find((x) => x.dogru);
+      await page.locator('.usta', { hasText: USTALAR[s.usta].is }).click();
+      break;
+    }
+    case 'konusma': {
+      const s = [...a.dugumler[d.dugum].secenekler].sort((x, y) => kaliteSirasi[x.kalite] - kaliteSirasi[y.kalite]);
+      await dokun(s.at(TARZ === 'iyi' ? 0 : -1).metin);
+      break;
+    }
+    case 'teklif': {
+      const kalan = a.teklifler.filter((t) => !d.denenen.includes(t.id));
+      const t = TARZ === 'iyi' ? kalan.find((x) => x.huy === 'saglam') : [...kalan].sort((x, y) => x.carpan - y.carpan)[0];
+      await page.locator('.teklif', { has: page.locator('.teklif-bas', { hasText: t.ad }) }).click();
+      await page.locator('.secim label', { hasText: TARZ === 'iyi' ? 'İş ilerledikçe' : 'Hepsini şimdi' }).click();
+      await dokun('Teklifini söyle');
+      break;
+    }
+    case 'siparis':
+      await page.getByLabel(/Miktar/).fill((TARZ === 'iyi' ? a.dogru : Math.round(a.alt * 7) / 10).toLocaleString('tr-TR'));
+      await dokun('Sipariş ver');
+      break;
+    case 'sirala':
+      for (const o of a.ogeler) await page.locator('.siralar button', { hasText: o.metin }).click();
+      await dokun('Sırayı kontrol et');
+      break;
+    case 'isaretle':
+      for (const m of a.maddeler) if (m.isaretlenmeli === (TARZ === 'iyi')) await page.locator('.madde', { hasText: m.metin }).click();
+      await dokun('Kontrol et');
   }
 }
-
-// 6) Çevrimdışı açılış
+const son = await durum();
+check(son.bitti, 'oyun sonuna kadar gitti');
+await denetle('karne');
+await resim('karne');
+if (TARZ === 'iyi') check(await page.getByText('100/100').isVisible(), 'hatasız oyunda karne 100');
+else check(olaySayisi === oyun.olaylar.length, `en kötü oyunda bütün olaylar çıktı (${olaySayisi}/${oyun.olaylar.length})`);
+for (const s of ['Yol', 'Kasa', 'Defter']) {
+  await page.getByRole('navigation').getByRole('button', { name: s }).click();
+  if (s === 'Kasa') await page.getByRole('button', { name: /Ø12/ }).click();
+  await denetle(s);
+  await resim(s.toLowerCase());
+}
+// İnternet kesilince de açılmalı ve oyun kaldığı yerde durmalı.
 await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
-await page.reload(); // service worker sayfayı kontrol etsin
-await page.getByRole('navigation').waitFor();
 await context.setOffline(true);
 await page.reload();
-check(await visible(page.getByRole('navigation')), 'internet yokken uygulama açılıyor');
-check(await visible(page.getByText('Sıradaki: Antrenman B (7 hareket)')), 'internet yokken veriler görünüyor');
-await context.setOffline(false);
-
-check(errors.length === 0, `konsol hatası yok${errors.length ? `: ${errors.join(' | ')}` : ''}`);
+check(await page.getByRole('heading', { name: /Karne/ }).waitFor().then(() => true, () => false), 'internetsiz açıldı');
+check(errors.length === 0, `konsol hatası: ${errors.join(' | ')}`);
 await browser.close();
-
-if (failures.length) {
-  console.error(`\n${failures.length} kontrol başarısız.`);
-  process.exit(1);
-}
-console.log(`\nTüm kontroller geçti. Ekran görüntüleri: ${OUT}/`);
+console.log(failures.length ? `${failures.length} sorun` : `✓ ${TARZ} oyun, ${TEMA}: sorunsuz (${son.gun} gün, kasa ${son.para}, ${olaySayisi} olay)`);
+process.exit(failures.length ? 1 : 0);

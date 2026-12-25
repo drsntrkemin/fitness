@@ -1,53 +1,69 @@
-import { useCallback, useEffect, useState } from 'react';
-import TabBar, { type Tab } from './components/TabBar';
-import { getSettings } from './data/repo';
-import type { Settings, WorkoutMode } from './domain/types';
-import { requestPersist } from './platform/ios';
-import Nutrition from './screens/Nutrition';
-import Progress from './screens/Progress';
-import SettingsScreen from './screens/Settings';
-import Setup from './screens/Setup';
-import Today from './screens/Today';
-import Workout from './screens/Workout';
+import { useEffect, useReducer, useState } from 'react';
+import { oyun } from './content';
+import { kaydet, yukle } from './domain/kayit';
+import { baslangic, isle } from './domain/motor';
+import type { Durum, Eylem } from './domain/types';
+import { AdimKarti } from './ui/AdimKarti';
+import { Defter } from './ui/Defter';
+import { Ev } from './ui/Ev';
+import { Karne } from './ui/Karne';
+import { Kasa } from './ui/Kasa';
+import { OlayKarti } from './ui/OlayKarti';
+import { Ust } from './ui/Ust';
+import { Yol } from './ui/Yol';
+
+const SEKMELER = ['Şantiye', 'Yol', 'Kasa', 'Defter'] as const;
+type Sekme = (typeof SEKMELER)[number];
 
 export default function App() {
-  const [settings, setSettings] = useState<Settings | null>(null);
-  const [tab, setTab] = useState<Tab>('today');
-  const [autoStart, setAutoStart] = useState<false | WorkoutMode>(false);
-  const [showSettings, setShowSettings] = useState(false);
+  const [d, yap] = useReducer((s: Durum, e: Eylem) => isle(oyun, s, e), null, () => yukle(oyun) ?? baslangic(oyun));
+  const [sekme, setSekme] = useState<Sekme>('Şantiye');
+  const [kayitVar, setKayitVar] = useState(true);
 
-  const reload = useCallback(async () => {
-    const s = await getSettings();
-    setSettings(s);
-    if (!s.setupDone) setShowSettings(false);
-  }, []);
+  useEffect(() => { setKayitVar(kaydet(d)); }, [d]);
+  // Yeni adım, olay ya da sekme yukarıdan okunur.
+  useEffect(() => { window.scrollTo?.({ top: 0 }); }, [sekme, d.bolum, d.adim, d.olayKuyrugu.length, d.bitti]);
 
-  useEffect(() => {
-    reload();
-    requestPersist();
-  }, [reload]);
-
-  const go = (t: Tab, start: false | WorkoutMode = false) => {
-    setAutoStart(start);
-    setTab(t);
-    window.scrollTo?.(0, 0);
-  };
-
-  if (!settings) return <div className="app" aria-busy="true" />;
-  if (!settings.setupDone) return <Setup onDone={reload} />;
-  if (showSettings) return <SettingsScreen settings={settings} onChange={reload} onClose={() => setShowSettings(false)} />;
-
+  const olay = oyun.olaylar.find((o) => o.id === d.olayKuyrugu[0]);
   return (
-    <div className="app">
-      {tab === 'today' && (
-        <Today settings={settings} onOpenSettings={() => setShowSettings(true)}
-          onStartWorkout={() => go('workout', 'home')} onStartTravelWorkout={() => go('workout', 'travel')}
-          onContinueWorkout={() => go('workout')} />
-      )}
-      {tab === 'workout' && <Workout settings={settings} autoStart={autoStart} onSettingsChange={reload} />}
-      {tab === 'nutrition' && <Nutrition settings={settings} />}
-      {tab === 'progress' && <Progress settings={settings} />}
-      <TabBar tab={tab} onChange={(t) => go(t)} />
+    <div className="uygulama">
+      <Ust d={d} />
+      {!kayitVar && <p role="alert" className="uyari">Bu tarayıcı kayıt tutmuyor. Sayfayı kapatırsan oyun baştan başlar.</p>}
+      <main>
+        {sekme === 'Şantiye' && (
+          <>
+            <Ev oyun={oyun} d={d} />
+            {d.bitti ? <Karne oyun={oyun} d={d} yap={yap} />
+              : olay ? <OlayKarti key={olay.id} olay={olay} yap={yap} />
+              : <AdimKarti key={`${d.bolum}-${d.adim}`} oyun={oyun} d={d} yap={yap} />}
+          </>
+        )}
+        {sekme === 'Yol' && <Yol oyun={oyun} d={d} yap={yap} santiyeyeGit={() => setSekme('Şantiye')} />}
+        {sekme === 'Kasa' && <Kasa oyun={oyun} d={d} yap={yap} />}
+        {sekme === 'Defter' && <Defter oyun={oyun} d={d} />}
+      </main>
+      <nav className="alt" aria-label="Bölümler">
+        {SEKMELER.map((s) => (
+          <button key={s} type="button" aria-current={s === sekme ? 'page' : undefined} onClick={() => setSekme(s)}>
+            <Simge ad={s} />{s}
+          </button>
+        ))}
+      </nav>
     </div>
+  );
+}
+
+const SIMGELER: Record<Sekme, string> = {
+  'Şantiye': 'M3 21V10l9-6 9 6v11M9 21v-6h6v6',
+  Yol: 'M5 5h14M5 12h14M5 19h9M2 5h.01M2 12h.01M2 19h.01',
+  Kasa: 'M3 7h18v12H3zM3 11h18M7 15h4',
+  Defter: 'M6 3h13v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 8h7M8 12h7',
+};
+
+function Simge({ ad }: { ad: Sekme }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d={SIMGELER[ad]} />
+    </svg>
   );
 }
