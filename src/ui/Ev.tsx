@@ -18,7 +18,7 @@ export function Ev({ oyun, d }: { oyun: Oyun; d: Durum }) {
   const iskele = (v('iskeleKalip') && !v('kat2')) || (v('pencere') && !v('cephe'));
   const iskeleUst = v('kat1') ? 80 : 122;
   return (
-    <figure className="ev">
+    <figure className={v('iskeleKalip') ? 'ev yuksek' : 'ev'}>
       <svg viewBox={v('iskeleKalip') ? '0 26 360 188' : '0 112 360 102'} role="img" aria-label={`Evin şu anki hâli: ${anlat(p)}`}>
         <defs>
           <pattern id="kareli" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" className="kare" /></pattern>
