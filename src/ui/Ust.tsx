@@ -21,7 +21,7 @@ export function Ust({ d }: { d: Durum }) {
         </p>
         <div className="kutu">
           <span>Ustalar</span>
-          <b className="guven" role="img" aria-label={`Usta güveni ${d.guven} üzerinden 100: ${guvenSozu(d.guven)}`}>
+          <b className="guven" role="img" aria-label={`Usta güveni 100 üzerinden ${d.guven}: ${guvenSozu(d.guven)}`}>
             {[10, 30, 50, 70, 90].map((e) => <i key={e} className={d.guven >= e ? 'dolu' : ''} />)}
           </b>
         </div>

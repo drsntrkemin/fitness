@@ -15,12 +15,13 @@ import { Yol } from './ui/Yol';
 const SEKMELER = ['Şantiye', 'Yol', 'Kasa', 'Defter'] as const;
 type Sekme = (typeof SEKMELER)[number];
 
-export default function App() {
-  const [d, yap] = useReducer((s: Durum, e: Eylem) => isle(oyun, s, e), null, () => yukle(oyun) ?? baslangic(oyun));
+/** Kayıt yeri dışarıdan verilebilir (yapıt sürümü); verilmezse tarayıcıda tutulur. */
+export default function App({ ilk, sakla = kaydet }: { ilk?: Durum; sakla?: (d: Durum) => boolean }) {
+  const [d, yap] = useReducer((s: Durum, e: Eylem) => isle(oyun, s, e), null, () => ilk ?? yukle(oyun) ?? baslangic(oyun));
   const [sekme, setSekme] = useState<Sekme>('Şantiye');
   const [kayitVar, setKayitVar] = useState(true);
 
-  useEffect(() => { setKayitVar(kaydet(d)); }, [d]);
+  useEffect(() => { setKayitVar(sakla(d)); }, [d, sakla]);
   // Yeni adım, olay ya da sekme yukarıdan okunur.
   useEffect(() => { window.scrollTo?.({ top: 0 }); }, [sekme, d.bolum, d.adim, d.olayKuyrugu.length, d.bitti]);
 

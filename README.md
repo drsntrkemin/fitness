@@ -19,11 +19,13 @@ npm run build
 npx vite preview --port 4173 &
 npm run smoke            # hatasız oyunu iPhone boyutunda, üç boyutlu evle oynar
 npm run smoke kotu       # en kötü oyunu, üç boyut kapalıyken oynar
+npm run build:yapit      # aynı oyunu claude.ai yapıtı olarak dist-yapit klasörüne derler
 ```
 
 - `src/domain`: oyun motoru (saf fonksiyonlar), takvim, kayıt, karne
 - `src/content`: bölümler, olaylar, fiyatlar, terimler
 - `src/ui`: ekranlar; `src/ui/ev3b`: üç boyutlu ev (three.js, ayrı dosya olarak sonradan yüklenir)
+- `yapit`: oyunun claude.ai yapıtı olarak açılışı ve kaydı
 - Tasarım ve dayanaklar: `docs/superpowers/specs/2026-12-25-santiye-tasarim.md`
 
-Oyun kaydı yalnız telefonda, tarayıcının `santiye-kayit-v1` anahtarında durur. `main` dalına gönderilen sürüm GitHub Pages'te yayınlanır.
+Oyun kaydı yalnız telefonda, tarayıcının `santiye-kayit-v1` anahtarında durur. Yapıt sürümünde oyuncunun kendi claude.ai hesabında, yalnız onun görebildiği yerde ve cihazda durur; iki sürümün kayıtları ayrıdır. `main` dalına gönderilen sürüm GitHub Pages'te yayınlanır.

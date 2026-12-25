@@ -5,6 +5,9 @@ import { birimFiyat, toplamGider } from '../domain/motor';
 import { tarihYaz } from '../domain/takvim';
 import type { Durum, Eylem, Oyun } from '../domain/types';
 
+// Yapıtta dış bağlantıyı görüntüleyici kendisi açar; yeni sekme isteği orada engellenir.
+const YENI_SAYFA = import.meta.env.MODE === 'yapit' ? {} : { target: '_blank', rel: 'noreferrer' };
+
 interface P { oyun: Oyun; d: Durum; yap: (e: Eylem) => void }
 
 export function Kasa({ oyun, d, yap }: P) {
@@ -65,7 +68,7 @@ function FiyatSatiri({ id, oyun, d, yap }: P & { id: string }) {
         <div className="fiyat-ic">
           {f.dusuk !== undefined && f.dusuk !== f.yuksek && <p>Kaynaktaki aralık: {para(f.dusuk)} – {para(f.yuksek!)}</p>}
           {f.not && <p>{f.not}</p>}
-          <p className="dayanak">{f.tarih}{f.kaynak && <>, <a href={f.kaynak.url} target="_blank" rel="noreferrer">{f.kaynak.ad}</a></>}</p>
+          <p className="dayanak">{f.tarih}{f.kaynak && <>, <a href={f.kaynak.url} {...YENI_SAYFA}>{f.kaynak.ad}</a></>}</p>
           <label>Kendi fiyatın (TL/{f.birim})<input inputMode="decimal" value={metin} onChange={(e) => setMetin(e.target.value)} /></label>
           <div className="yan-yana">
             <button type="button" className="ana" disabled={!deger} onClick={() => { yap({ tur: 'fiyat', id, deger }); setAcik(false); }}>Kaydet</button>

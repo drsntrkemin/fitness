@@ -14,6 +14,7 @@ await mkdir(OUT, { recursive: true });
 
 const vite = await createServer({ server: { middlewareMode: true, hmr: false, ws: false, watch: null }, appType: 'custom', logLevel: 'error' });
 const { oyun } = await vite.ssrLoadModule('/src/content/index.ts');
+const { baslangic } = await vite.ssrLoadModule('/src/domain/motor.ts');
 const { USTALAR } = await vite.ssrLoadModule('/src/content/ustalar.ts');
 await vite.close();
 
@@ -28,7 +29,21 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 
-const durum = () => page.evaluate(() => JSON.parse(localStorage.getItem('santiye-kayit-v1')));
+// YAPIT=1: claude.ai yapıtı olarak derlenen sürüm (ADRES ile); hesaptaki kayıt yerinin yerine bellekte duran bir taklit konur.
+const YAPIT = !!process.env.YAPIT;
+let hesap; // hesaba yazılan son kayıt
+if (YAPIT) {
+  await page.exposeFunction('hesabaYaz', (v) => { hesap = v; });
+  await page.exposeFunction('hesaptanOku', () => hesap);
+  await page.addInitScript(() => {
+    const belge = {
+      set: (v) => window.hesabaYaz(v),
+      onSnapshot: (gelen) => { window.hesaptanOku().then((v) => gelen({ exists: !!v, data: () => v, metadata: { fromCache: false } })); return () => {}; },
+    };
+    window.claude = { use: async (ad) => ({ db: { doc: () => belge }, user: { id: async () => 'deneme' } })[ad] ?? null };
+  });
+}
+const durum = async () => (YAPIT ? hesap?.durum : await page.evaluate(() => JSON.parse(localStorage.getItem('santiye-kayit-v1')))) ?? baslangic(oyun);
 const dokun = (ad, tam = true) => page.getByRole('button', { name: ad, exact: tam }).click();
 const resim = (ad) => page.screenshot({ path: `${OUT}/${TEMA}-${ad}.png`, fullPage: true });
 const denetle = async (yer) => {
@@ -48,7 +63,7 @@ const denetle = async (yer) => {
 const kaliteSirasi = { iyi: 0, idare: 1, kotu: 2 };
 
 await page.goto(process.env.ADRES ?? 'http://localhost:4173/fitness/');
-await page.getByRole('heading', { level: 1 }).waitFor();
+await page.getByRole('navigation').waitFor();
 // Eve yakından bakar: her görünümü açar, ortadaki parçaya dokunur, kapatınca oyunun yerinde durduğunu görür.
 const YAKINDAN = ['kat-denetim', 'vibrator', 'fotograf', 'banyo-siva', 'sap-kuruma', 'teslim'];
 const yakindan = async (ad) => {
@@ -131,10 +146,14 @@ for (const s of ['Yol', 'Kasa', 'Defter']) {
   await resim(s.toLowerCase());
 }
 // İnternet kesilince de açılmalı ve oyun kaldığı yerde durmalı.
-await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
-await context.setOffline(true);
+// Yapıtta internetsiz açılış yok; orada cihazdaki kayıt silinse de oyun hesaptan geri gelmeli.
+if (YAPIT) await page.evaluate(() => localStorage.clear());
+else {
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await context.setOffline(true);
+}
 await page.reload();
-check(await page.getByRole('heading', { name: /Karne/ }).waitFor().then(() => true, () => false), 'internetsiz açıldı');
+check(await page.getByRole('heading', { name: /Karne/ }).waitFor().then(() => true, () => false), YAPIT ? 'oyun hesaptan geri geldi' : 'internetsiz açıldı');
 for (let i = 0; i < 12; i++) for (const s of ['Yol', 'Şantiye']) await page.getByRole('navigation').getByRole('button', { name: s }).click();
 if (TARZ === 'iyi') check(await page.locator('.ev.uc canvas').isVisible(), 'sekme değiştirince ev kayboldu');
 check(errors.length === 0, `konsol hatası: ${errors.join(' | ')}`);

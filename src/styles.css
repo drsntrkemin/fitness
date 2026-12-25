@@ -18,12 +18,21 @@
   --baslik: 'Barlow Condensed', 'Arial Narrow', sans-serif;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     --zemin: #0e2437; --kart: #15314a; --yazi: #e9f0f4; --soluk: #a9bccb; --cizgi: #a9cbe3; --ince: #2f506c; --kare: #17344e;
     --ana: #f0c36a; --ana-yazi: #14283c; --vurgu: #ff9a62;
     --iyi: #8fd6b1; --iyi-z: #163f3a; --idare: #f1cf7c; --idare-z: #3b3a2c; --kotu: #ffb1a6; --kotu-z: #4a2a33;
     --toprak: #35424a; --toprak-cizgi: #4a5860; --beton: #7d929f; --tugla: #9d5b45; --tugla-derz: #c48e7b; --cam: #2c5d7c; --cephe: #cfc3aa; --cati: #8c3c2b;
   }
+}
+/* Yapıtta gece-gündüz seçimi sayfanın kendisinden gelir. */
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --zemin: #0e2437; --kart: #15314a; --yazi: #e9f0f4; --soluk: #a9bccb; --cizgi: #a9cbe3; --ince: #2f506c; --kare: #17344e;
+  --ana: #f0c36a; --ana-yazi: #14283c; --vurgu: #ff9a62;
+  --iyi: #8fd6b1; --iyi-z: #163f3a; --idare: #f1cf7c; --idare-z: #3b3a2c; --kotu: #ffb1a6; --kotu-z: #4a2a33;
+  --toprak: #35424a; --toprak-cizgi: #4a5860; --beton: #7d929f; --tugla: #9d5b45; --tugla-derz: #c48e7b; --cam: #2c5d7c; --cephe: #cfc3aa; --cati: #8c3c2b;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -97,6 +106,8 @@ main > section { padding-top: 18px; }
 .dayanak { font-size: 14px; color: var(--soluk); }
 .yardim { font-size: 15px; color: var(--soluk); }
 .uyari { background: var(--kotu-z); color: var(--kotu); padding: 10px 14px; font-weight: 600; }
+.uyari.sakin { max-width: 620px; margin: 0 auto; background: var(--idare-z); color: var(--idare); font-weight: 400; }
+.aciliyor { max-width: 620px; margin: 0 auto; padding: calc(30vh + env(safe-area-inset-top)) 18px 0; }
 
 .ana, .ikincil { display: block; width: 100%; min-height: 52px; margin-top: 16px; padding: 10px 16px; font: 600 20px/1.2 var(--baslik); border: 1.5px solid var(--ana); border-radius: 4px; }
 .ana { background: var(--ana); color: var(--ana-yazi); }

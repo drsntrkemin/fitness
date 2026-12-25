@@ -16,13 +16,18 @@ export function kaydet(d: Durum, depo: Depo | null = tarayiciDeposu()): boolean 
   } catch { return false; }
 }
 
-export function yukle(oyun: Oyun, depo: Depo | null = tarayiciDeposu()): Durum | null {
+/** Kayıttan gelen veri bu oyunda açılabiliyorsa onu, yoksa null verir. */
+export function durumCoz(oyun: Oyun, ham: unknown): Durum | null {
   try {
-    const d = JSON.parse(depo?.getItem(ANAHTAR) ?? 'null') as Durum | null;
+    const d = ham as Durum | null | undefined;
     if (d?.surum !== 1) return null;
     const adim = oyun.bolumler[d.bolum]?.adimlar[d.adim];
     if (!adim) return null;
     if (adim.tur === 'konusma' && !(d.dugum && adim.dugumler[d.dugum])) return null;
     return d;
   } catch { return null; }
+}
+
+export function yukle(oyun: Oyun, depo: Depo | null = tarayiciDeposu()): Durum | null {
+  try { return durumCoz(oyun, JSON.parse(depo?.getItem(ANAHTAR) ?? 'null')); } catch { return null; }
 }
