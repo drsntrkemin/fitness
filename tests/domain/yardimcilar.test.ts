@@ -1,6 +1,6 @@
 import { oyun } from '../../src/content';
 import { baslangic } from '../../src/domain/motor';
-import { evParcalari } from '../../src/domain/evParcalari';
+import { evAsamasi, evParcalari, EV_SIRASI } from '../../src/domain/evParcalari';
 import { karisikSira, karistir } from '../../src/domain/karistir';
 import { donMevsimi, tarihYaz } from '../../src/domain/takvim';
 
@@ -68,5 +68,21 @@ describe('ev çizimi inşaatla birlikte büyür', () => {
     const son = oyun.bolumler.length - 1;
     expect([...evParcalari(oyun, { ...baslangic(oyun), bolum: son, adim: 0, bitti: true })]).toEqual(
       expect.arrayContaining(['cit', 'kazik', 'cukur', 'temel', 'kat1', 'kat2', 'duvar', 'cati', 'pencere', 'cephe', 'kapi', 'bahce']));
+  });
+  test('sıva çatıdan ve pencereden sonra, şap sıvadan sonra', () => {
+    expect(ta('siva-teklif').has('siva')).toBe(false);
+    expect(ta('banyo-siva').has('siva')).toBe(true);
+    expect(ta('banyo-siva').has('sap')).toBe(false);
+    expect(ta('sap-kuruma').has('sap')).toBe(true);
+  });
+  test('her adımda ev, parça sırasının baştan bir dilimidir; aşama hiç geri gitmez', () => {
+    let onceki = 0;
+    for (const [bolum, b] of oyun.bolumler.entries()) for (const [adim, a] of b.adimlar.entries()) {
+      const p = evParcalari(oyun, { ...baslangic(oyun), bolum, adim });
+      expect([...p], a.id).toEqual(EV_SIRASI.slice(0, p.size));
+      expect(evAsamasi(p), a.id).toBe(p.size);
+      expect(p.size, a.id).toBeGreaterThanOrEqual(onceki);
+      onceki = p.size;
+    }
   });
 });

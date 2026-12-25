@@ -1,5 +1,6 @@
 // iPhone duman testi: derlenmiş oyunu iPhone 13 emülasyonunda, ekrana dokunarak baştan sona oynar.
 // Kullanım: npm run build && npx vite preview --port 4173 &  →  npm run smoke [iyi|kotu] [çıktı-klasörü] [light|dark]
+// "iyi" oyunda ev üç boyutlu, "kotu" oyunda tarayıcının üç boyutu kapalıdır; böylece iki çizim de denenir.
 import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
 import { createServer } from 'vite';
@@ -18,9 +19,10 @@ await vite.close();
 
 const failures = [];
 const check = (ok, msg) => { if (!ok) { failures.push(msg); console.log(`✗ ${msg}`); } };
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: TARZ === 'iyi' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--disable-3d-apis'] });
 const context = await browser.newContext({ ...devices['iPhone 13'], colorScheme: TEMA, reducedMotion: 'reduce' });
 const page = await context.newPage();
+if (process.env.ADRES) console.log('adres:', process.env.ADRES);
 page.setDefaultTimeout(4000);
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
@@ -34,6 +36,7 @@ const denetle = async (yer) => {
     const s = [];
     if (document.documentElement.scrollWidth > window.innerWidth) s.push('yatay taşma');
     for (const b of document.querySelectorAll('button, summary')) {
+      if (!b.checkVisibility()) continue; // kapalı pencerenin düğmeleri
       const r = b.getBoundingClientRect();
       if (r.height < 44) s.push(`küçük düğme (${Math.round(r.height)}px): ${b.textContent}`);
     }
@@ -44,8 +47,28 @@ const denetle = async (yer) => {
 };
 const kaliteSirasi = { iyi: 0, idare: 1, kotu: 2 };
 
-await page.goto('http://localhost:4173/fitness/');
+await page.goto(process.env.ADRES ?? 'http://localhost:4173/fitness/');
 await page.getByRole('heading', { level: 1 }).waitFor();
+// Eve yakından bakar: her görünümü açar, ortadaki parçaya dokunur, kapatınca oyunun yerinde durduğunu görür.
+const YAKINDAN = ['kat-denetim', 'vibrator', 'fotograf', 'banyo-siva', 'sap-kuruma', 'teslim'];
+const yakindan = async (ad) => {
+  const baslik = await page.locator('h1').first().textContent();
+  await dokun('Yakından bak');
+  const pencere = page.getByRole('dialog');
+  check(await pencere.locator('canvas').isVisible(), `${ad}: yakından bakınca ev görünmüyor`);
+  for (const b of await pencere.locator('.ev-bak button').all()) {
+    await b.click();
+    await page.waitForTimeout(120);
+    await page.screenshot({ path: `${OUT}/3b-${ad}-${await b.textContent()}.png` });
+  }
+  const k = await pencere.locator('canvas').boundingBox();
+  await page.touchscreen.tap(k.x + k.width / 2, k.y + k.height * 0.5);
+  await pencere.locator('.ev-alt h2').filter({ hasNotText: /hazır|bağlandı|takıldı|sıvandı|kuruyor|bitti|döşendi/ }).waitFor().catch(() => check(false, `${ad}: dokununca parça adı çıkmadı`));
+  await denetle(`${ad} yakından`);
+  await dokun('Kapat');
+  await page.locator('.ev.uc > .ev-kutu canvas').waitFor().catch(() => check(false, `${ad}: kapatınca ev yerine dönmedi`));
+  check((await page.locator('h1').first().textContent()) === baslik, `${ad}: oyun yerinde durmadı`);
+};
 let olaySayisi = 0;
 const cekildi = new Set();
 const birKez = async (ad) => { if (!cekildi.has(ad)) { cekildi.add(ad); await resim(ad); } };
@@ -56,6 +79,7 @@ for (let i = 0; i < 700; i++) {
   if (d.olayKuyrugu.length) { olaySayisi++; await denetle('olay'); await birKez('olay'); await dokun('Öde ve devam et'); continue; }
   const a = oyun.bolumler[d.bolum].adimlar[d.adim];
   await denetle(a.id);
+  if (TARZ === 'iyi' && YAKINDAN.includes(a.id) && !d.adimBitti && !cekildi.has(`3b${a.id}`)) { cekildi.add(`3b${a.id}`); await yakindan(a.id); }
   if (a.tur === 'bilgi' || d.adimBitti) { if (d.adimBitti) await birKez(`${a.tur}-sonuc`); await dokun('Devam'); continue; }
   if (d.denemeSayisi === 0) await birKez(a.tur);
   if (['tesisatci-cagir', 'kolon-etriye', 'iskan-sirasi'].includes(a.id)) await birKez(a.id);
@@ -93,6 +117,8 @@ for (let i = 0; i < 700; i++) {
   }
 }
 const son = await durum();
+const ucBoyutlu = await page.locator('.ev.uc canvas').count();
+check(TARZ === 'iyi' ? ucBoyutlu === 1 : ucBoyutlu === 0 && await page.locator('.ev svg').isVisible(), 'beklenen ev çizimi yok');
 check(son.bitti, 'oyun sonuna kadar gitti');
 await denetle('karne');
 await resim('karne');
@@ -109,6 +135,8 @@ await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
 await context.setOffline(true);
 await page.reload();
 check(await page.getByRole('heading', { name: /Karne/ }).waitFor().then(() => true, () => false), 'internetsiz açıldı');
+for (let i = 0; i < 12; i++) for (const s of ['Yol', 'Şantiye']) await page.getByRole('navigation').getByRole('button', { name: s }).click();
+if (TARZ === 'iyi') check(await page.locator('.ev.uc canvas').isVisible(), 'sekme değiştirince ev kayboldu');
 check(errors.length === 0, `konsol hatası: ${errors.join(' | ')}`);
 await browser.close();
 console.log(failures.length ? `${failures.length} sorun` : `✓ ${TARZ} oyun, ${TEMA}: sorunsuz (${son.gun} gün, kasa ${son.para}, ${olaySayisi} olay)`);

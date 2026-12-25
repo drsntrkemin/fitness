@@ -58,6 +58,18 @@ main > section { padding-top: 18px; }
 .ev svg { display: block; width: 100%; height: auto; }
 .ev figcaption { position: absolute; left: 14px; top: 8px; font-size: 14px; line-height: 1.3; color: var(--soluk); }
 .ev.yuksek figcaption { max-width: 32%; }
+.ev.uc, .ev-pencere .ev-kutu { background: linear-gradient(var(--kare) 1px, transparent 1px) 0 0 / 22px 22px, linear-gradient(90deg, var(--kare) 1px, transparent 1px) 0 0 / 22px 22px; }
+.ev.uc > .ev-kutu { height: clamp(190px, 27svh, 270px); }
+.ev-kutu canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.ev-ac, .ev-kapat { position: absolute; right: 10px; min-height: 44px; padding: 6px 14px; font: 600 17px/1.2 var(--baslik); background: var(--kart); border: 1.5px solid var(--cizgi); border-radius: 4px; }
+.ev-ac { bottom: 10px; } .ev-kapat { top: calc(10px + env(safe-area-inset-top)); }
+.ev-pencere { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--zemin); color: var(--yazi); overflow: hidden; }
+.ev-pencere[open] { display: flex; flex-direction: column; }
+.ev-pencere .ev-kutu { flex: 1 1 0; min-height: 0; }
+.ev-alt { background: var(--kart); border-top: 1.5px solid var(--cizgi); padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); min-height: 184px; }
+.ev-alt h2 { margin-top: 12px; font-size: 25px; } .ev-alt p { margin-top: 4px; }
+.ev-bak { display: flex; } .ev-bak button { flex: 1; min-height: 46px; padding: 4px; font: 600 18px/1.2 var(--baslik); background: none; border: 1.5px solid var(--cizgi); } .ev-bak button + button { margin-left: -1.5px; }
+.ev-bak [aria-pressed='true'] { background: var(--cizgi); color: var(--kart); }
 .kare { fill: none; stroke: var(--kare); stroke-width: 1; }
 .toprak { fill: var(--toprak); } .toprak-cizgi { stroke: var(--toprak-cizgi); stroke-width: 1; }
 .cizgi { stroke: var(--cizgi); stroke-width: 1.2; } path.cizgi { fill: none; }

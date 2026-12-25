@@ -28,6 +28,12 @@ test('ilk açılışta arsa alınmış hâlde başlar', () => {
   expect(kasa()).toContain('6.900.000 TL');
 });
 
+test('üç boyut açılamayan cihazda ev düz çizimle görünür', () => {
+  ac(adimda('cati-teklif'));
+  expect(screen.getByRole('img', { name: 'Evin şu anki hâli: Duvarlar örüldü' }).tagName).toBe('svg');
+  expect(screen.queryByRole('button', { name: 'Yakından bak' })).toBeNull();
+});
+
 test('yanlış usta çağırınca cevabını verir, yevmiye kasadan düşer; doğru usta devam ettirir', async () => {
   const u = ac(adimda('haritaci'));
   await u.click(screen.getByRole('button', { name: /Kepçeci/ }));
