@@ -1,4 +1,4 @@
-import { baslangic, birimFiyat, isle, teklifTutari, toplamGider } from '../../src/domain/motor';
+import { baslangic, birimFiyat, eskiSayfa, isle, teklifTutari, toplamGider } from '../../src/domain/motor';
 import type { Durum, Eylem, TeklifAdimi } from '../../src/domain/types';
 import { ornek } from './ornekOyun';
 
@@ -138,12 +138,66 @@ describe('sipariş', () => {
   });
 });
 
-test('yanlış sıralama kaçının yerinde olduğunu söyler, doğru sıralama bitirir', () => {
-  let d = oyna(adimda(1, 1), { tur: 'sirala', sira: ['x', 'z', 'y'] });
-  expect(d.adimBitti).toBe(false);
-  expect(d.sonuc?.metin).toContain('1');
-  d = oyna(d, { tur: 'sirala', sira: ['x', 'y', 'z'] });
-  expect(d).toMatchObject({ adimBitti: true, dogrular: 0, kararlar: 1 });
+test('yanlış sıralama oyunu kilitlemez: adım biter, kaçının yerinde olduğu ve oyuncunun dizişi saklanır', () => {
+  const d = oyna(adimda(1, 1), { tur: 'sirala', sira: ['x', 'z', 'y'] });
+  expect(d).toMatchObject({ adimBitti: true, dogrular: 0, kararlar: 1, denenen: ['x', 'z', 'y'], sonuc: { ton: 'idare' } });
+  expect(d.sonuc?.metin).toContain('1 tanesi');
+  expect(oyna(d, ilerle).adim).toBe(2);
+});
+
+test('doğru sıralama doğru karar sayılır', () => {
+  expect(oyna(adimda(1, 1), { tur: 'sirala', sira: ['x', 'y', 'z'] })).toMatchObject({ adimBitti: true, dogrular: 1, kararlar: 1 });
+});
+
+describe('bilmiyorum, doğrusunu göster', () => {
+  const goster: Eylem = { tur: 'goster' };
+  test.each([[0, 1], [0, 3], [1, 0], [1, 1], [1, 2]])('bölüm %i adım %i biter, puan getirmez, hata yazmaz', (b, a) => {
+    const d = oyna(adimda(b, a, { gun: 150 }), goster);
+    expect(d).toMatchObject({ adimBitti: true, dogrular: 0, kararlar: 1, hatalar: [], bayraklar: [], sonuc: { gosterildi: true } });
+    expect(oyna(d, ilerle)).not.toBe(d);
+  });
+  test('usta sorusunda boşa yevmiye yazmaz', () => expect(oyna(adimda(0, 1), goster).para).toBe(100_000));
+  test('teklifte sağlam ustayla, iş ilerledikçe ödeyerek anlaşır', () => {
+    expect(oyna(adimda(0, 3), goster)).toMatchObject({ ustaAdlari: { kalipci: 'Hasan' }, para: 90_000 });
+  });
+  test('bilgi sayfasında ve konuşmada bir şey yapmaz', () => {
+    for (const d of [bas(), adimda(0, 2)]) expect(oyna(d, goster)).toBe(d);
+  });
+});
+
+describe('geri dönüp bakma', () => {
+  const sonuna = () => oyna(bas(), ilerle, { tur: 'sec', secenek: 'boyaci' }, { tur: 'sec', secenek: 'haritaci' }, ilerle, { tur: 'sec', secenek: 'tamam' }, ilerle);
+
+  test('geçilen her sayfa verilen cevapla ve bedeliyle saklanır', () => {
+    const d = sonuna();
+    expect(d.gecmis.map((g) => [g.bolum, g.adim])).toEqual([[0, 0], [0, 1], [0, 2]]);
+    expect(d.gecmis[1]).toMatchObject({ denenen: ['boyaci'], para: 3000, gun: 4 });
+    expect(d.gecmis[2].mesajlar.map((m) => m.metin)).toEqual(['Takoza gerek yok.', 'Peki', 'Eyvallah']);
+  });
+  test('eski sayfa o günkü hâliyle açılır, oyunun kendisi değişmez', () => {
+    const d = sonuna(), e = eskiSayfa(d, 1);
+    expect(e).toMatchObject({ bolum: 0, adim: 1, adimBitti: true, denenen: ['boyaci'], sonuc: { metin: 'Geldim.' } });
+    expect([e.giris.para - e.para, e.gun - e.giris.gun]).toEqual([3000, 4]);
+    expect(d.adim).toBe(3);
+  });
+  test('siparişte ve teklifte ne dediği yazar', () => {
+    expect(oyna(adimda(1, 0, { gun: 150 }), { tur: 'siparis', miktar: 8 }).sonuc?.cevap).toBe('8 m³');
+    expect(oyna(adimda(0, 3), { tur: 'teklif', teklif: 'has', indirim: 0.05, odeme: 'asama' }).sonuc?.cevap).toBe('Hasan, %5 indirim, iş ilerledikçe ödeme');
+  });
+  test('çıkan olay da sayfa olarak saklanır', () => {
+    let d = oyna(sonuna(), { tur: 'goster' }, ilerle);
+    expect(d.olayKuyrugu).toEqual(['paslandi']);
+    d = oyna(d, { tur: 'olayKapat' });
+    expect(d.gecmis.at(-1)).toMatchObject({ olay: 'paslandi', bolum: 1 });
+    expect(d.giris).toEqual({ para: d.para, gun: d.gun });
+  });
+  test('bölüm başına dönünce yalnız o bölümün sayfaları silinir; bölüm başı kaydı geçmişi ikinci kez taşımaz', () => {
+    let d = oyna(sonuna(), { tur: 'goster' }, ilerle, { tur: 'olayKapat' }, { tur: 'goster' }, ilerle);
+    expect(d.bolumBasi).not.toContain('Eyvallah');
+    d = oyna(d, { tur: 'bolumBasinaDon' });
+    expect(d.gecmis.map((g) => g.bolum)).toEqual([0, 0, 0, 0]);
+    expect(oyna(d, { tur: 'bastanBasla' }).gecmis).toEqual([]);
+  });
 });
 
 test('denetimde kaçırılan madde iz ve hata bırakır, hepsi bulunursa doğru sayılır', () => {

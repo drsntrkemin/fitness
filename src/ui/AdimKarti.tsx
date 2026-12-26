@@ -10,14 +10,13 @@ import { Ders, Fark, SonucKutusu, Terimler, ustaAdi, Yuz } from './parcalar';
 
 interface P<A> { oyun: Oyun; d: Durum; adim: A; yap: (e: Eylem) => void }
 
-export function AdimKarti({ oyun, d, yap }: Omit<P<never>, 'adim'>) {
+/** eski: geri dönülüp bakılan sayfa; cevap değişmez, ilerletmez. */
+export function AdimKarti({ oyun, d, yap, eski = false }: Omit<P<never>, 'adim'> & { eski?: boolean }) {
   const bolum = oyun.bolumler[d.bolum];
   const adim = suankiAdim(oyun, d);
-  // Adıma girildiği andaki durum: karar verilince ne kadar para ve gün gittiğini göstermek için.
-  const [giris] = useState({ para: d.para, gun: d.gun });
   return (
     <>
-      {d.adim === 0 && <p className="bolum-ozet"><b>{bolum.ad}</b> {bolum.ozet}</p>}
+      {d.adim === 0 && !eski && <p className="bolum-ozet"><b>{bolum.ad}</b> {bolum.ozet}</p>}
       <article className="kart">
         <p className="konum">Bölüm {d.bolum + 1}/{oyun.bolumler.length}, {bolum.kisa}<span>{d.adim + 1}/{bolum.adimlar.length}</span></p>
         <h1>{adim.baslik}</h1>
@@ -28,8 +27,13 @@ export function AdimKarti({ oyun, d, yap }: Omit<P<never>, 'adim'>) {
         {adim.tur === 'siparis' && <Siparis oyun={oyun} d={d} adim={adim} yap={yap} />}
         {adim.tur === 'sirala' && <Sirala oyun={oyun} d={d} adim={adim} yap={yap} />}
         {adim.tur === 'isaretle' && <Isaretle oyun={oyun} d={d} adim={adim} yap={yap} />}
-        <Fark para={giris.para - d.para} gun={d.gun - giris.gun} />
-        {(adim.tur === 'bilgi' || d.adimBitti) && <button type="button" className="ana" onClick={() => yap({ tur: 'ilerle' })}>Devam</button>}
+        {d.adimBitti && d.sonuc?.cevap && <p className="cevabin">Cevabın: <b>{d.sonuc.cevap}</b></p>}
+        <Fark para={d.giris.para - d.para} gun={d.gun - d.giris.gun} />
+        {!eski && adim.tur !== 'bilgi' && adim.tur !== 'konusma' && !d.adimBitti && (
+          <button type="button" className="ikincil" onClick={() => yap({ tur: 'goster' })}>Bilmiyorum, doğrusunu göster</button>
+        )}
+        {d.sonuc?.gosterildi && <p className="yardim">Doğrusunu gösterdim. Bu soru puan getirmez, hata da yazmaz.</p>}
+        {!eski && (adim.tur === 'bilgi' || d.adimBitti) && <button type="button" className="ana" onClick={() => yap({ tur: 'ilerle' })}>Devam</button>}
         <Terimler idler={adim.terimler} />
       </article>
       {d.para < 0 && <p className="uyari">Kasa eksiye düştü. Oyun borçla devam eder, ama karnede puan kırar.</p>}
@@ -64,6 +68,7 @@ function Cagir({ d, adim, yap }: P<CagirAdimi>) {
         ))}
       </div>
       <SonucKutusu sonuc={d.sonuc} />
+      {d.adimBitti && d.denenen.length > 0 && <p className="cevabin">Önce şunları aradın: <b>{d.denenen.map((u) => USTALAR[u].is).join(', ')}</b></p>}
       {d.adimBitti && <Ders metin={adim.ders} dayanak={adim.dayanak} />}
     </>
   );
@@ -93,13 +98,11 @@ function Konusma({ oyun, d, adim, yap }: P<KonusmaAdimi>) {
           </div>
         )}
         {d.adimBitti && d.sonuc && (
-          <>
-            <p role="status" className={`hukum ${d.sonuc.ton}`}>
-              {d.sonuc.ton === 'iyi' ? 'İyi idare ettin.' : d.sonuc.ton === 'idare' ? 'İdare eder, daha iyisi vardı.' : 'Bunu aklında tut. İleride karşına çıkabilir.'}
-            </p>
-            <Ders metin={adim.ders} dayanak={adim.dayanak} />
-          </>
+          <p role="status" className={`hukum ${d.sonuc.ton}`}>
+            {d.sonuc.ton === 'iyi' ? 'İyi idare ettin.' : d.sonuc.ton === 'idare' ? 'İdare eder, daha iyisi vardı.' : 'Bunu aklında tut. İleride karşına çıkabilir.'}
+          </p>
         )}
+        {d.adimBitti && <Ders metin={adim.ders} dayanak={adim.dayanak} />}
       </div>
     </>
   );
@@ -198,8 +201,11 @@ function Sirala({ d, adim, yap }: P<SiralaAdimi>) {
   if (d.adimBitti) {
     return (
       <>
-        <ol className="cozum">{adim.ogeler.map((o) => <li key={o.id}><b>{o.metin}</b> {o.neden}</li>)}</ol>
-        <p role="status" className="hukum iyi">{d.denemeSayisi === 0 ? 'İlk seferde doğru sıraladın.' : 'Sıra tamam.'}</p>
+        <ol className="cozum">{adim.ogeler.map((o, i) => {
+          const seninki = d.denenen.indexOf(o.id);
+          return <li key={o.id}><b>{o.metin}</b> {o.neden}{seninki >= 0 && seninki !== i && <small> Sen {seninki + 1}. sıraya koydun.</small>}</li>;
+        })}</ol>
+        {!d.sonuc?.gosterildi && <SonucKutusu sonuc={d.sonuc} />}
         <Ders metin={adim.ders} dayanak={adim.dayanak} />
       </>
     );
@@ -218,7 +224,6 @@ function Sirala({ d, adim, yap }: P<SiralaAdimi>) {
           );
         })}
       </div>
-      <SonucKutusu sonuc={d.sonuc} />
       <button type="button" className="ana" disabled={sira.length < adim.ogeler.length} onClick={() => yap({ tur: 'sirala', sira })}>Sırayı kontrol et</button>
     </>
   );

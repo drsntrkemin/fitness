@@ -1,7 +1,7 @@
 import { useEffect, useReducer, useState } from 'react';
 import { oyun } from './content';
 import { kaydet, yukle } from './domain/kayit';
-import { baslangic, isle } from './domain/motor';
+import { baslangic, eskiSayfa, isle } from './domain/motor';
 import type { Durum, Eylem } from './domain/types';
 import { AdimKarti } from './ui/AdimKarti';
 import { Defter } from './ui/Defter';
@@ -15,17 +15,35 @@ import { Yol } from './ui/Yol';
 const SEKMELER = ['Şantiye', 'Yol', 'Kasa', 'Defter'] as const;
 type Sekme = (typeof SEKMELER)[number];
 
+interface P { ilk?: Durum; sakla?: (d: Durum) => boolean; simdiKaydet?: (d: Durum) => Promise<boolean> }
+
+const buradaKaydet = (d: Durum) => kaydet(d);
+const hicbirSey = () => {};
+
 /** Kayıt yeri dışarıdan verilebilir (yapıt sürümü); verilmezse tarayıcıda tutulur. */
-export default function App({ ilk, sakla = kaydet }: { ilk?: Durum; sakla?: (d: Durum) => boolean }) {
-  const [d, yap] = useReducer((s: Durum, e: Eylem) => isle(oyun, s, e), null, () => ilk ?? yukle(oyun) ?? baslangic(oyun));
+export default function App({ ilk, sakla = buradaKaydet, simdiKaydet = async (d) => kaydet(d) }: P) {
+  const [d, isleT] = useReducer((s: Durum, e: Eylem) => isle(oyun, s, e), null, () => ilk ?? yukle(oyun) ?? baslangic(oyun));
   const [sekme, setSekme] = useState<Sekme>('Şantiye');
   const [kayitVar, setKayitVar] = useState(true);
+  // Geri dönülüp bakılan sayfanın geçmişteki sırası; null ise oyunun kendisi görünür.
+  const [bakilan, setBakilan] = useState<number | null>(null);
+  const [kayitSozu, setKayitSozu] = useState<'suruyor' | 'oldu' | 'olmadi' | null>(null);
+  const yap = (e: Eylem) => { setBakilan(null); setKayitSozu(null); isleT(e); };
+
+  const kaydetDugmesi = async () => {
+    setKayitSozu('suruyor');
+    const oldu = await simdiKaydet(d);
+    setKayitSozu((s) => (s === 'suruyor' ? (oldu ? 'oldu' : 'olmadi') : s)); // bu arada ilerlediyse söz eskimiştir
+  };
 
   useEffect(() => { setKayitVar(sakla(d)); }, [d, sakla]);
   // Yeni adım, olay ya da sekme yukarıdan okunur.
-  useEffect(() => { window.scrollTo?.({ top: 0 }); }, [sekme, d.bolum, d.adim, d.olayKuyrugu.length, d.bitti]);
+  useEffect(() => { window.scrollTo?.({ top: 0 }); }, [sekme, d.bolum, d.adim, d.olayKuyrugu.length, d.bitti, bakilan]);
 
   const olay = oyun.olaylar.find((o) => o.id === d.olayKuyrugu[0]);
+  const sayfa = bakilan === null ? null : d.gecmis[bakilan];
+  const eskiOlay = sayfa?.olay && oyun.olaylar.find((o) => o.id === sayfa.olay);
+  const geri = (bakilan ?? d.gecmis.length) - 1;
   return (
     <div className="uygulama">
       <Ust d={d} />
@@ -34,7 +52,24 @@ export default function App({ ilk, sakla = kaydet }: { ilk?: Durum; sakla?: (d: 
         {sekme === 'Şantiye' && (
           <>
             <Ev oyun={oyun} d={d} />
-            {d.bitti ? <Karne oyun={oyun} d={d} yap={yap} />
+            <div className="gezinti">
+              <button type="button" disabled={geri < 0} onClick={() => setBakilan(geri)}><span aria-hidden="true">‹ </span>Geri</button>
+              {bakilan === null
+                ? <button type="button" disabled={kayitSozu === 'suruyor'} onClick={kaydetDugmesi}>{kayitSozu === 'suruyor' ? 'Kaydediliyor' : 'Kaydet'}</button>
+                : <button type="button" onClick={() => setBakilan(bakilan + 1 < d.gecmis.length ? bakilan + 1 : null)}>İleri<span aria-hidden="true"> ›</span></button>}
+            </div>
+            <div aria-live="polite" className="gezinti-soz">
+              {sayfa && <p>Eski sayfaya bakıyorsun. {sayfa.cevapYok ? 'Burayı cevaplar saklanmadan önce geçtin, yalnız doğrusu görünüyor.' : 'Cevabın olduğu gibi duruyor, değişmez.'}</p>}
+              {!sayfa && kayitSozu === 'oldu' && <p>Kaydedildi. Kapatabilirsin, buradan devam edersin.</p>}
+              {!sayfa && kayitSozu === 'olmadi' && <p>Kaydedilemedi. İnternetine bak; özel sekmedeysen normal sekmede aç.</p>}
+            </div>
+            {sayfa ? (
+              <>
+                {eskiOlay ? <OlayKarti olay={eskiOlay} yap={hicbirSey} eski />
+                  : <AdimKarti key={`eski-${bakilan}`} oyun={oyun} d={eskiSayfa(d, bakilan!)} yap={hicbirSey} eski />}
+                <button type="button" className="ana" onClick={() => setBakilan(null)}>Kaldığım yere dön</button>
+              </>
+            ) : d.bitti ? <Karne oyun={oyun} d={d} yap={yap} />
               : olay ? <OlayKarti key={olay.id} olay={olay} yap={yap} />
               : <AdimKarti key={`${d.bolum}-${d.adim}`} oyun={oyun} d={d} yap={yap} />}
           </>

@@ -52,7 +52,7 @@ describe('kaydetme', () => {
 
   test('oyun açılınca değil, ilk hamlede kaydeder; hem telefona hem hesaba', async () => {
     const depo = bellek(), set = vi.fn(async () => {});
-    const k = kayitci({ belge: { set, onSnapshot: vi.fn() }, depo, ilk, bulutGordu: true, saat: () => 7, haber: vi.fn() });
+    const { sakla: k } = kayitci({ belge: { set, onSnapshot: vi.fn() }, depo, ilk, bulutGordu: true, saat: () => 7, haber: vi.fn() });
     expect(k(ilk)).toBe(true);
     expect(set).not.toHaveBeenCalled();
     expect(k(sonra(3))).toBe(true);
@@ -64,7 +64,7 @@ describe('kaydetme', () => {
   test('yazma sürerken gelen hamlelerin yalnız sonuncusu yazılır, aynı anda tek yazma olur', async () => {
     const bitir: (() => void)[] = [];
     const set = vi.fn((_k: Record<string, unknown>) => new Promise<void>((r) => bitir.push(r)));
-    const k = kayitci({ belge: { set, onSnapshot: vi.fn() }, depo: null, ilk, bulutGordu: true, haber: vi.fn() });
+    const { sakla: k } = kayitci({ belge: { set, onSnapshot: vi.fn() }, depo: null, ilk, bulutGordu: true, haber: vi.fn() });
     k(sonra(1)); k(sonra(2)); k(sonra(3));
     expect(set).toHaveBeenCalledTimes(1);
     bitir[0](); await nefes();
@@ -78,7 +78,7 @@ describe('kaydetme', () => {
     vi.useFakeTimers();
     try {
       const haber = vi.fn(), set = vi.fn().mockRejectedValueOnce({ code: 'unavailable' }).mockResolvedValue(undefined);
-      const k = kayitci({ belge: { set, onSnapshot: vi.fn() }, depo: bellek(), ilk, bulutGordu: true, haber });
+      const { sakla: k } = kayitci({ belge: { set, onSnapshot: vi.fn() }, depo: bellek(), ilk, bulutGordu: true, haber });
       expect(k(sonra(1))).toBe(true);
       await vi.advanceTimersByTimeAsync(0);
       expect(haber).toHaveBeenLastCalledWith(true);
@@ -90,7 +90,7 @@ describe('kaydetme', () => {
 
   test('izin kalıcı olarak gittiyse yeniden denemez; telefona yazmayı sürdürür', async () => {
     const depo = bellek(), set = vi.fn().mockRejectedValue({ code: 'revoked' }), haber = vi.fn();
-    const k = kayitci({ belge: { set, onSnapshot: vi.fn() }, depo, ilk, bulutGordu: true, haber });
+    const { sakla: k } = kayitci({ belge: { set, onSnapshot: vi.fn() }, depo, ilk, bulutGordu: true, haber });
     k(sonra(1)); await nefes();
     expect(k(sonra(2))).toBe(true); await nefes();
     expect(set).toHaveBeenCalledTimes(1);
@@ -99,6 +99,26 @@ describe('kaydetme', () => {
   });
 
   test('ne telefona ne hesaba yazılabiliyorsa bunu söyler', () => {
-    expect(kayitci({ belge: null, depo: null, ilk, bulutGordu: false, haber: vi.fn() })(sonra(1))).toBe(false);
+    expect(kayitci({ belge: null, depo: null, ilk, bulutGordu: false, haber: vi.fn() }).sakla(sonra(1))).toBe(false);
+  });
+
+  test('kaydet düğmesi açılıştaki oyunu da yazar ve hesaptan onay gelince “oldu” der', async () => {
+    let bitir = () => {};
+    const set = vi.fn(() => new Promise<void>((r) => { bitir = r; }));
+    const { simdiKaydet } = kayitci({ belge: { set, onSnapshot: vi.fn() }, depo: null, ilk, bulutGordu: true, haber: vi.fn() });
+    let oldu: boolean | null = null;
+    const soz = simdiKaydet(ilk).then((v) => { oldu = v; });
+    await nefes();
+    expect([set.mock.calls.length, oldu]).toEqual([1, null]);
+    bitir(); await soz;
+    expect(oldu).toBe(true);
+  });
+
+  test('hesaba yazılamazsa cihazdaki kayda bakar; o da yoksa “olmadı” der', async () => {
+    const belge = { set: vi.fn().mockRejectedValue({ code: 'revoked' }), onSnapshot: vi.fn() };
+    const ortak = { ilk, bulutGordu: true, haber: vi.fn() };
+    expect(await kayitci({ ...ortak, belge, depo: bellek() }).simdiKaydet(ilk)).toBe(true);
+    expect(await kayitci({ ...ortak, belge, depo: null }).simdiKaydet(ilk)).toBe(false);
+    expect(await kayitci({ ...ortak, belge: null, depo: null }).simdiKaydet(ilk)).toBe(false);
   });
 });

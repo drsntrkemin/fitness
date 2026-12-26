@@ -95,7 +95,24 @@ export interface Oyun {
 
 export interface Kayit { gun: number; bolum: string; ad: string; tutar: number }
 export interface Mesaj { kim: 'usta' | 'sen'; metin: string }
-export interface Sonuc { ton: 'iyi' | 'idare' | 'kotu'; metin: string; detay?: string[] }
+export interface Sonuc {
+  ton: 'iyi' | 'idare' | 'kotu'; metin: string; detay?: string[];
+  /** Oyuncunun verdiği cevap, ekranda seçim olarak görünmüyorsa (sipariş miktarı, pazarlık). */
+  cevap?: string;
+  /** Oyuncu bilmediğini söyledi, doğrusunu oyun gösterdi. */
+  gosterildi?: true;
+}
+
+/** Geçilmiş sayfa: geri dönünce o günkü cevapla gösterilir. */
+export interface GecmisSayfa extends Pick<Durum, 'bolum' | 'adim' | 'dugum' | 'mesajlar' | 'denenen' | 'denemeSayisi' | 'sonuc'> {
+  /** Sayfa bir olaysa olayın kimliği. */
+  olay?: string;
+  /** Bu sayfada harcanan para ve gün. */
+  para: number;
+  gun: number;
+  /** Cevaplar saklanmaya başlamadan önce geçilmiş; yalnız doğrusu gösterilebilir. */
+  cevapYok?: true;
+}
 
 export interface Durum {
   surum: 1;
@@ -109,7 +126,10 @@ export interface Durum {
   adimBitti: boolean;
   sonuc: Sonuc | null;
   mesajlar: Mesaj[];
-  /** Bu adımda elenen seçenekler (yanlış usta, kaçan taşeron). */
+  /** Sayfaya girerkenki para ve gün. */
+  giris: { para: number; gun: number };
+  gecmis: GecmisSayfa[];
+  /** Bu adımda elenen seçenekler (yanlış usta, kaçan taşeron); sıralama ve denetimde verilen cevap. */
   denenen: string[];
   denemeSayisi: number;
   kayitlar: Kayit[];
@@ -132,6 +152,7 @@ export type Eylem =
   | { tur: 'sirala'; sira: string[] }
   | { tur: 'siparis'; miktar: number }
   | { tur: 'teklif'; teklif: string; indirim: number; odeme: Odeme }
+  | { tur: 'goster' }
   | { tur: 'ilerle' }
   | { tur: 'olayKapat' }
   | { tur: 'fiyat'; id: string; deger: number | null }

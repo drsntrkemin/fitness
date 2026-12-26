@@ -139,3 +139,16 @@ describe('baştan sona', () => {
     expect(kotu.gun).toBeGreaterThan(iyi.gun);
   });
 });
+
+test('hiçbir şey bilmeyen oyuncu da sonuna kadar gider; gösterilen cevap hata yazmaz', () => {
+  let enCok = 0;
+  const d = sonunaKadarOyna(oyun, 'bilmiyor', () => { enCok++; });
+  expect(d.bitti).toBe(true);
+  expect(enCok).toBeLessThan(400);
+});
+
+test('bütün sayfalar saklansa da kayıt hesaba sığar', () => {
+  const d = sonunaKadarOyna(oyun, 'kotu');
+  expect(d.gecmis.length).toBe(adimlar.length + oyun.olaylar.length);
+  expect(new TextEncoder().encode(JSON.stringify(d)).length).toBeLessThan(180_000);
+});

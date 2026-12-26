@@ -1,3 +1,4 @@
+import { gecmisiTamamla } from './motor';
 import type { Durum, Oyun } from './types';
 
 const ANAHTAR = 'santiye-kayit-v1';
@@ -24,7 +25,7 @@ export function durumCoz(oyun: Oyun, ham: unknown): Durum | null {
     const adim = oyun.bolumler[d.bolum]?.adimlar[d.adim];
     if (!adim) return null;
     if (adim.tur === 'konusma' && !(d.dugum && adim.dugumler[d.dugum])) return null;
-    return d;
+    return gecmisiTamamla(oyun, d);
   } catch { return null; }
 }
 

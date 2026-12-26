@@ -84,6 +84,24 @@ const yakindan = async (ad) => {
   await page.locator('.ev.uc > .ev-kutu canvas').waitFor().catch(() => check(false, `${ad}: kapatınca ev yerine dönmedi`));
   check((await page.locator('h1').first().textContent()) === baslik, `${ad}: oyun yerinde durmadı`);
 };
+// Üç sayfa geri gider, eski cevaplara bakar, ileri gelir; oyunun yerinde durduğunu ve Kaydet'in çalıştığını görür.
+const geriBak = async (ad) => {
+  const once = JSON.stringify(await durum()), baslik = await page.locator('h1').first().textContent();
+  for (let i = 1; i <= 3; i++) {
+    await dokun('Geri');
+    await page.getByText('Eski sayfaya bakıyorsun').waitFor();
+    check(await page.getByRole('button', { name: 'Devam', exact: true }).count() === 0, `${ad}: eski sayfada Devam düğmesi var`);
+    await denetle(`${ad} ${i} geri`);
+    await resim(`geri-${ad}-${i}`);
+  }
+  await dokun('İleri');
+  await dokun('Kaldığım yere dön');
+  check((await page.locator('h1').first().textContent()) === baslik && JSON.stringify(await durum()) === once, `${ad}: geri bakınca oyun değişti`);
+  await dokun('Kaydet');
+  check(await page.getByText('Kaydedildi.').waitFor().then(() => true, () => false), `${ad}: Kaydet demedi`);
+  await resim(`kaydet-${ad}`);
+};
+const GERIDEN = ['temel-denetim', 'demir-fiyat', 'mantolama'];
 let olaySayisi = 0;
 const cekildi = new Set();
 const birKez = async (ad) => { if (!cekildi.has(ad)) { cekildi.add(ad); await resim(ad); } };
@@ -95,6 +113,7 @@ for (let i = 0; i < 700; i++) {
   const a = oyun.bolumler[d.bolum].adimlar[d.adim];
   await denetle(a.id);
   if (TARZ === 'iyi' && YAKINDAN.includes(a.id) && !d.adimBitti && !cekildi.has(`3b${a.id}`)) { cekildi.add(`3b${a.id}`); await yakindan(a.id); }
+  if (GERIDEN.includes(a.id) && !d.adimBitti && !cekildi.has(`geri${a.id}`)) { cekildi.add(`geri${a.id}`); await geriBak(a.id); }
   if (a.tur === 'bilgi' || d.adimBitti) { if (d.adimBitti) await birKez(`${a.tur}-sonuc`); await dokun('Devam'); continue; }
   if (d.denemeSayisi === 0) await birKez(a.tur);
   if (['tesisatci-cagir', 'kolon-etriye', 'iskan-sirasi'].includes(a.id)) await birKez(a.id);
@@ -123,7 +142,7 @@ for (let i = 0; i < 700; i++) {
       await dokun('Sipariş ver');
       break;
     case 'sirala':
-      for (const o of a.ogeler) await page.locator('.siralar button', { hasText: o.metin }).click();
+      for (const o of TARZ === 'iyi' ? a.ogeler : [...a.ogeler].reverse()) await page.locator('.siralar button', { hasText: o.metin }).click();
       await dokun('Sırayı kontrol et');
       break;
     case 'isaretle':

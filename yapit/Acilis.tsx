@@ -4,11 +4,11 @@ import { oyun } from '../src/content';
 import { type Depo, tarayiciDeposu } from '../src/domain/kayit';
 import { baslangic } from '../src/domain/motor';
 import type { Durum } from '../src/domain/types';
-import { type Belge, belgeBul as gercekBelge, buluttanOku, type Kayit, kayitci, sec, yereldenOku } from './kayit';
+import { type Belge, belgeBul as gercekBelge, buluttanOku, type Kayit, type Kayitci, kayitci, sec, yereldenOku } from './kayit';
 
 /** Önce kayıtlı oyunu arar, sonra oyunu açar. */
 export function Acilis({ belgeBul = gercekBelge, depo = tarayiciDeposu() }: { belgeBul?: () => Promise<Belge | null>; depo?: Depo | null }) {
-  const [hazir, setHazir] = useState<{ ilk: Durum; sakla: (d: Durum) => boolean } | null>(null);
+  const [hazir, setHazir] = useState<({ ilk: Durum } & Kayitci) | null>(null);
   const [gecikti, setGecikti] = useState(false);
   const [yalnizCihazda, setYalnizCihazda] = useState(false);
   const basladi = useRef(false);
@@ -19,7 +19,7 @@ export function Acilis({ belgeBul = gercekBelge, depo = tarayiciDeposu() }: { be
     const secilen = sec(yereldenOku(oyun, depo), bulut);
     const ilk = secilen?.durum ?? baslangic(oyun);
     setYalnizCihazda(!belge);
-    setHazir({ ilk, sakla: kayitci({ belge, depo, ilk, bulutGordu: !!belge || !!secilen?.bulutGordu, haber: setYalnizCihazda }) });
+    setHazir({ ilk, ...kayitci({ belge, depo, ilk, bulutGordu: !!belge || !!secilen?.bulutGordu, haber: setYalnizCihazda }) });
   }, [depo]);
 
   useEffect(() => {

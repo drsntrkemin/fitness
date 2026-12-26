@@ -89,13 +89,66 @@ test('sipariş miktarı yazılınca tutar canlı hesaplanır', async () => {
   expect(screen.getByRole('status')).toHaveTextContent('Hesap tuttu');
 });
 
+const diz = async (u: ReturnType<typeof ac>, ...adlar: string[]) => {
+  for (const ad of adlar) await u.click(screen.getByRole('button', { name: new RegExp(`^(\\d )?${ad}`) }));
+  await u.click(screen.getByRole('button', { name: 'Sırayı kontrol et' }));
+};
 test('sıralama sorusu dokunarak çözülür', async () => {
   const u = ac(adimda('temel-sirasi'));
-  for (const ad of ['Grobeton', 'Su yalıtımı ve koruma betonu', 'Kalıp ve temel demiri', 'Denetçinin kontrolü ve tutanak', 'Temel betonu']) {
-    await u.click(screen.getByRole('button', { name: new RegExp(`^(\\d )?${ad}`) }));
-  }
-  await u.click(screen.getByRole('button', { name: 'Sırayı kontrol et' }));
+  await diz(u, 'Grobeton', 'Su yalıtımı ve koruma betonu', 'Kalıp ve temel demiri', 'Denetçinin kontrolü ve tutanak', 'Temel betonu');
+  expect(screen.getByRole('status')).toHaveTextContent('Sıra tamam');
   expect(screen.getByRole('button', { name: 'Devam' })).toBeInTheDocument();
+});
+
+test('yanlış sıralayan kilitlenmez: doğru sıra, nedenleri ve kendi dizişi görünür, devam edebilir', async () => {
+  const u = ac(adimda('temel-sirasi'));
+  await diz(u, 'Temel betonu', 'Su yalıtımı ve koruma betonu', 'Kalıp ve temel demiri', 'Denetçinin kontrolü ve tutanak', 'Grobeton');
+  const liste = screen.getAllByRole('listitem');
+  expect(liste[0]).toHaveTextContent(/^Grobeton.*Sen 5\. sıraya koydun/);
+  expect(liste[1]).not.toHaveTextContent('Sen ');
+  await u.click(screen.getByRole('button', { name: 'Devam' }));
+  expect(screen.queryByRole('heading', { name: 'Temeli sıraya diz' })).toBeNull();
+});
+
+test.each(['haritaci', 'temel-sirasi', 'kalip-teklif', 'imar-okuma', 'temel-demir'])('bilmiyorum deyince doğrusunu gösterir ve devam ettirir: %s', async (id) => {
+  const u = ac(adimda(id));
+  await u.click(screen.getByRole('button', { name: 'Bilmiyorum, doğrusunu göster' }));
+  expect(screen.getByText(/Doğrusunu gösterdim/)).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Devam' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Bilmiyorum, doğrusunu göster' })).toBeNull();
+});
+
+test('geri dönünce eski cevap görünür, değiştirilemez; kaldığı yere dönünce oyun yerindedir', async () => {
+  const u = ac();
+  expect(screen.getByRole('button', { name: 'Geri' })).toBeDisabled();
+  await u.click(screen.getByRole('button', { name: 'Devam' }));
+  await u.click(screen.getByRole('button', { name: /^Mimar/ }));
+  await u.click(screen.getByRole('button', { name: /^Harita mühendisi/ }));
+  await u.click(screen.getByRole('button', { name: 'Devam' }));
+  const simdi = screen.getByRole('heading', { level: 1 }).textContent, para = kasa();
+  await u.click(screen.getByRole('button', { name: 'Geri' }));
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('İlk telefon');
+  expect(screen.getByText(/Önce şunları aradın/)).toHaveTextContent('Mimar');
+  expect(screen.queryByRole('button', { name: 'Devam' })).toBeNull();
+  expect(screen.getByRole('button', { name: /^Mimar/ })).toBeDisabled();
+  await u.click(screen.getByRole('button', { name: 'Geri' }));
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Arsa senin');
+  expect(screen.getByRole('button', { name: 'Geri' })).toBeDisabled();
+  await u.click(screen.getByRole('button', { name: 'İleri' }));
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('İlk telefon');
+  await u.click(screen.getByRole('button', { name: 'Kaldığım yere dön' }));
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(simdi);
+  expect(kasa()).toBe(para);
+});
+
+test('kaydet düğmesi kaydeder ve bunu söyler; yeni hamlede yazı kalkar', async () => {
+  const u = ac();
+  localStorage.clear();
+  await u.click(screen.getByRole('button', { name: 'Kaydet' }));
+  expect(await screen.findByText(/^Kaydedildi/)).toBeInTheDocument();
+  expect(localStorage.getItem('santiye-kayit-v1')).toContain('"surum":1');
+  await u.click(screen.getByRole('button', { name: 'Devam' }));
+  expect(screen.queryByText(/^Kaydedildi/)).toBeNull();
 });
 
 test('denetimde her maddenin açıklaması kontrol edince görünür', async () => {

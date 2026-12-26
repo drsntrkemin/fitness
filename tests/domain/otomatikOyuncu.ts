@@ -4,13 +4,14 @@ import type { Durum, Eylem, Oyun, Secenek } from '../../src/domain/types';
 const SIRA: Record<Secenek['kalite'], number> = { iyi: 0, idare: 1, kotu: 2 };
 
 /** Oyunu baştan sona en iyi ya da en kötü seçimlerle oynar; her durumu ziyaret eder. */
-export function sonunaKadarOyna(oyun: Oyun, tarz: 'iyi' | 'kotu', gor: (d: Durum, e: Eylem) => void = () => {}): Durum {
+export function sonunaKadarOyna(oyun: Oyun, tarz: 'iyi' | 'kotu' | 'bilmiyor', gor: (d: Durum, e: Eylem) => void = () => {}): Durum {
   let d = baslangic(oyun);
   const yap = (e: Eylem) => { gor(d, e); d = isle(oyun, d, e); };
   for (let i = 0; i < 2000 && !d.bitti; i++) {
     if (d.olayKuyrugu.length) { yap({ tur: 'olayKapat' }); continue; }
     const a = suankiAdim(oyun, d);
     if (a.tur === 'bilgi' || d.adimBitti) { yap({ tur: 'ilerle' }); continue; }
+    if (tarz === 'bilmiyor' && a.tur !== 'konusma') { yap({ tur: 'goster' }); continue; }
     switch (a.tur) {
       case 'cagir': {
         const aday = a.secenekler.filter((s) => !d.denenen.includes(s.usta));
@@ -31,7 +32,7 @@ export function sonunaKadarOyna(oyun: Oyun, tarz: 'iyi' | 'kotu', gor: (d: Durum
       case 'siparis': yap({ tur: 'siparis', miktar: tarz === 'iyi' ? a.dogru : a.alt * 0.7 }); break;
       case 'sirala': {
         const dogru = a.ogeler.map((o) => o.id);
-        yap({ tur: 'sirala', sira: tarz === 'kotu' && d.denemeSayisi === 0 ? [...dogru].reverse() : dogru });
+        yap({ tur: 'sirala', sira: tarz === 'kotu' ? [...dogru].reverse() : dogru });
         break;
       }
       case 'isaretle':

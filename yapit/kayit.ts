@@ -46,6 +46,13 @@ export function sec(yerel: Kayit | null, bulut: Kayit | null): Kayit | null {
   return yerel.bulutGordu && yerel.zaman > bulut.zaman ? yerel : bulut;
 }
 
+export interface Kayitci {
+  /** Her hamlede çağrılır. Hesaba aynı anda tek yazma yapar, arada biriken hamlelerin yalnız sonuncusunu yazar. */
+  sakla(d: Durum): boolean;
+  /** Kaydet düğmesi: hesaptan cevap gelmesini bekler, gelmezse cihazdaki kayda bakar. */
+  simdiKaydet(d: Durum): Promise<boolean>;
+}
+
 interface Secenek {
   belge: Belge | null;
   depo: Depo | null;
@@ -56,9 +63,9 @@ interface Secenek {
   haber: (yalnizCihazda: boolean) => void;
 }
 
-/** Her hamlede çağrılır. Hesaba aynı anda tek yazma yapar, arada biriken hamlelerin yalnız sonuncusunu yazar. */
-export function kayitci({ belge, depo, ilk, bulutGordu, saat = Date.now, haber }: Secenek): (d: Durum) => boolean {
-  let hedef = belge, bekleyen: Kayit | null = null, yaziyor = false;
+export function kayitci({ belge, depo, ilk, bulutGordu, saat = Date.now, haber }: Secenek): Kayitci {
+  let hedef = belge, bekleyen: Kayit | null = null, yaziyor = false, bekleyenler: ((oldu: boolean) => void)[] = [];
+  const bildir = (oldu: boolean) => { const b = bekleyenler; bekleyenler = []; for (const f of b) f(oldu); };
   const yaz = async () => {
     if (yaziyor) return;
     yaziyor = true;
@@ -66,24 +73,32 @@ export function kayitci({ belge, depo, ilk, bulutGordu, saat = Date.now, haber }
       const k: Kayit = bekleyen;
       try {
         await hedef.set(JSON.parse(JSON.stringify(k)));
-        if (bekleyen === k) bekleyen = null;
+        if (bekleyen === k) { bekleyen = null; bildir(true); }
         ara = 2000;
         haber(false);
       } catch (e) {
         haber(true);
+        bildir(false);
         if (KALICI.has((e as { code?: string })?.code ?? '')) hedef = null;
         else { await new Promise((r) => setTimeout(r, ara)); ara = Math.min(ara * 2, 60_000); }
       }
     }
     yaziyor = false;
   };
-  return (d) => {
-    if (d === ilk) return true; // açılış hamle değildir
+  const yazdir = (d: Durum) => {
     const k: Kayit = { zaman: saat(), bulutGordu, durum: d };
     let yerelde = false;
     try { if (depo) { depo.setItem(ANAHTAR, JSON.stringify(k)); yerelde = true; } } catch { /* yer yok ya da izin yok */ }
     if (hedef) { bekleyen = k; void yaz(); }
-    return yerelde || !!hedef;
+    return yerelde;
+  };
+  return {
+    sakla: (d) => d === ilk || yazdir(d) || !!hedef, // açılış hamle değildir
+    simdiKaydet: async (d) => {
+      const hesapta = hedef && new Promise<boolean>((r) => { bekleyenler.push(r); setTimeout(() => r(false), 8000); });
+      const yerelde = yazdir(d);
+      return (await hesapta) || yerelde;
+    },
   };
 }
 

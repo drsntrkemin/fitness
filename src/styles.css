@@ -100,6 +100,10 @@ main > section { padding-top: 18px; }
 .olcu path { stroke: var(--soluk); stroke-width: 1; fill: none; } .olcu text { font: 600 11px var(--baslik); fill: var(--yazi); text-anchor: middle; }
 
 .bolum-ozet { margin: 14px 0 0; } .bolum-ozet b { font: 600 20px var(--baslik); margin-right: 4px; }
+.gezinti { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.gezinti button { min-height: 44px; padding: 6px 12px; font: 600 18px/1.2 var(--baslik); background: var(--kart); border: 1.5px solid var(--cizgi); border-radius: 4px; } .gezinti button:disabled { opacity: .4; cursor: default; }
+.gezinti-soz { font-size: 15px; } .gezinti-soz p { margin-top: 8px; padding: 8px 12px; background: var(--idare-z); border-left: 4px solid var(--idare); }
+.cevabin { font-size: 16px; }
 .kart { background: var(--kart); border: 1.5px solid var(--cizgi); margin-top: 14px; padding: 14px 16px 18px; }
 .konum { display: flex; justify-content: space-between; margin: 0 0 6px; font-size: 14px; color: var(--soluk); }
 .onemli { border-left: 4px solid var(--vurgu); padding-left: 12px; font-weight: 600; }
@@ -161,7 +165,7 @@ fieldset { border: 0; margin: 18px 0 0; padding: 0; min-width: 0; } legend { fon
 
 .siralar .no { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border: 1.5px solid var(--cizgi); border-radius: 50%; font: 600 18px/1 var(--baslik); }
 .siralar [aria-pressed='true'] { border-color: var(--cizgi); } .siralar [aria-pressed='true'] .no { background: var(--cizgi); color: var(--kart); }
-.cozum { counter-reset: s; margin-top: 12px; } .cozum li { counter-increment: s; position: relative; padding: 0 0 14px 42px; } .cozum b { display: block; }
+.cozum { counter-reset: s; margin-top: 12px; } .cozum li { counter-increment: s; position: relative; padding: 0 0 14px 42px; } .cozum b, .cozum small { display: block; }
 .cozum li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--cizgi); color: var(--kart); font: 600 17px/1 var(--baslik); }
 .cozum li:not(:last-child)::after { content: ''; position: absolute; left: 13px; top: 28px; bottom: 0; border-left: 2px solid var(--ince); }
 .madde { align-items: flex-start; cursor: pointer; line-height: 1.35; } .madde input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--cizgi); }

@@ -31,6 +31,16 @@ test('kaydedilen oyun aynen geri yüklenir', () => {
   expect(yukle(ornek, s)).toEqual(d);
 });
 
+test('güncellemeden önceki kayıt kaybolmaz: takılı kalınan yerden açılır, önceki sayfalara bakılabilir', () => {
+  const { gecmis: _g, giris: _i, ...eski } = { ...baslangic(ornek), bolum: 1, adim: 2, para: 50, gun: 9 };
+  const d = yukle(ornek, depo(JSON.stringify(eski)))!;
+  expect(d).toMatchObject({ bolum: 1, adim: 2, para: 50, giris: { para: 50, gun: 9 } });
+  expect(d.gecmis.map((g) => [g.bolum, g.adim, g.cevapYok])).toEqual([[0, 0, true], [0, 1, true], [0, 2, true], [0, 3, true], [1, 0, true], [1, 1, true]]);
+  expect(d.gecmis[2].mesajlar).toHaveLength(1);
+  expect(d.gecmis[5].denenen).toEqual(['x', 'y', 'z']);
+  expect(isle(ornek, d, { tur: 'bolumBasinaDon' })).toMatchObject({ bolum: 0, giris: { para: 100_000, gun: 0 } });
+});
+
 test('bozuk, eski sürüm ya da içerikte olmayan adımı gösteren kayıt yok sayılır', () => {
   const d = baslangic(ornek);
   for (const v of ['{bozuk', JSON.stringify({ ...d, surum: 0 }), JSON.stringify({ ...d, bolum: 9 }), JSON.stringify({ ...d, adim: 99 }), 'null']) {
