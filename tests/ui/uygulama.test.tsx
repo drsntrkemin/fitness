@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import App from '../../src/App';
 import { oyun } from '../../src/content';
 import { kaydet } from '../../src/domain/kayit';
-import { baslangic } from '../../src/domain/motor';
+import { baslangic, isle } from '../../src/domain/motor';
 import type { Durum } from '../../src/domain/types';
 
 const ac = (ek?: Partial<Durum>) => {
@@ -188,12 +188,67 @@ test('oyun bitince karne puanı ve hataların dersini gösterir', () => {
   expect(screen.getByText('Pas payı takozunu koydurmadın')).toBeInTheDocument();
 });
 
-test('baştan başlamak ikinci bir onay ister', async () => {
+test('bütün oyunu sıfırlamak ikinci bir onay ister', async () => {
   const u = ac(adimda('haritaci'));
-  await u.click(sekme('Yol'));
-  await u.click(screen.getByRole('button', { name: 'Baştan başla' }));
+  await u.click(sekme('Bölümler'));
+  await u.click(screen.getByRole('button', { name: 'Bütün oyunu sıfırla' }));
   expect(screen.getByText(/bütün ilerlemen silinecek/i)).toBeInTheDocument();
-  await u.click(screen.getByRole('button', { name: 'Evet, sil ve baştan başla' }));
+  await u.click(screen.getByRole('button', { name: 'Evet, hepsini sıfırla' }));
   await u.click(sekme('Şantiye'));
   expect(screen.getByRole('heading', { name: 'Arsa senin, iş yeni başlıyor' })).toBeInTheDocument();
+});
+
+const bolumSatiri = (ad: string) => within(screen.getByRole('heading', { level: 2, name: ad }).closest('li')!);
+
+test('temelden başlar: ne olacağını söyler, ev ve kasa o aşamaya gelir, ilk oyununa dönebilir', async () => {
+  const u = ac(adimda('zemin-etudu', { para: 6_543_210 }));
+  await u.click(sekme('Bölümler'));
+  await u.click(bolumSatiri('Temel').getByRole('button', { name: 'Buradan başla' }));
+  expect(bolumSatiri('Temel').getByText(/Şu anki oyunun saklanır/)).toBeInTheDocument();
+  await u.click(bolumSatiri('Temel').getByRole('button', { name: 'Evet, buradan başla' }));
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Evin ayakkabısı');
+  expect(kasa()).not.toContain('6.543.210');
+  await u.click(sekme('Bölümler'));
+  await u.click(screen.getByRole('button', { name: 'İlk oyununa dön' }));
+  await u.click(screen.getByRole('button', { name: 'Evet, ilk oyunuma dön' }));
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Temeli kim bilebilir?');
+  expect(kasa()).toContain('6.543.210');
+});
+
+test('yeni oyuncuya ilk sayfada başka bölümden başlama yolu gösterilir', async () => {
+  const u = ac();
+  await u.click(screen.getByRole('button', { name: 'Başka bölümden başla' }));
+  await u.click(bolumSatiri('Çatı ve duvar').getByRole('button', { name: 'Buradan başla' }));
+  expect(screen.queryByText(/Şu anki oyunun/)).toBeNull();
+  await u.click(screen.getByRole('button', { name: 'Evet, buradan başla' }));
+  expect(screen.getByText(/Bölüm 6\/11/)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Başka bölümden başla' })).toBeNull();
+});
+
+test('bölüm sıfırlanınca para ve sayfa o bölümün başına döner', async () => {
+  const temel = oyun.bolumler.findIndex((b) => b.id === 'temel');
+  const son = oyun.bolumler[temel].adimlar.at(-1)!;
+  let d = isle(oyun, baslangic(oyun), { tur: 'bolumdenBasla', bolum: temel });
+  const basi = d.para;
+  while (oyun.bolumler[d.bolum].adimlar[d.adim].id !== son.id) {
+    const a = oyun.bolumler[d.bolum].adimlar[d.adim];
+    d = isle(oyun, d, a.tur === 'bilgi' || d.adimBitti ? { tur: 'ilerle' } : a.tur === 'konusma' ? { tur: 'sec', secenek: a.dugumler[d.dugum!].secenekler.find((s) => s.kalite === 'iyi')!.id } : { tur: 'goster' });
+  }
+  if (son.tur !== 'bilgi') d = isle(oyun, d, { tur: 'goster' });
+  const u = ac(d);
+  await u.click(screen.getByRole('button', { name: 'Temel bölümünü sıfırla' }));
+  await u.click(screen.getByRole('button', { name: 'Evet, bölümü sıfırla' }));
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Evin ayakkabısı');
+  expect(kasa()).toContain(basi.toLocaleString('tr-TR'));
+});
+
+test('bölüm listesinde yalnız bulunulan bölüm sıfırlanır, ötekilerden başlanır; vazgeçince oyun yerinde kalır', async () => {
+  const u = ac(adimda('temel-sirasi'));
+  await u.click(sekme('Bölümler'));
+  expect(bolumSatiri('Temel').queryByRole('button', { name: 'Buradan başla' })).toBeNull();
+  await u.click(bolumSatiri('Temel').getByRole('button', { name: 'Temel bölümünü sıfırla' }));
+  await u.click(screen.getByRole('button', { name: 'Vazgeç' }));
+  expect(screen.getAllByRole('button', { name: 'Buradan başla' })).toHaveLength(10);
+  await u.click(sekme('Şantiye'));
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Temeli sıraya diz');
 });

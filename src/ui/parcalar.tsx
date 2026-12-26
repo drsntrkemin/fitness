@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { TERIMLER } from '../content/terimler';
 import { USTALAR } from '../content/ustalar';
 import type { Durum, Sonuc } from '../domain/types';
@@ -65,5 +65,18 @@ export function Fark({ para, gun }: { para: number; gun: number }) {
       {para !== 0 && <span>{`−${para.toLocaleString('tr-TR', { maximumFractionDigits: 0 })} TL`}</span>}
       {gun !== 0 && <span>{`${gun} gün geçti`}</span>}
     </p>
+  );
+}
+
+/** Geri alınamayan işler ikinci bir dokunuş ister. */
+export function Onayli({ dugme, evet, onayla, tehlike, children }: { dugme: string; evet: string; onayla: () => void; tehlike?: boolean; children: ReactNode }) {
+  const [soruyor, setSoruyor] = useState(false);
+  if (!soruyor) return <button type="button" className="ikincil" onClick={() => setSoruyor(true)}>{dugme}</button>;
+  return (
+    <div className="onay">
+      <p>{children}</p>
+      <button type="button" className={tehlike ? 'ana tehlike' : 'ana'} onClick={() => { setSoruyor(false); onayla(); }}>{evet}</button>
+      <button type="button" className="ikincil" onClick={() => setSoruyor(false)}>Vazgeç</button>
+    </div>
   );
 }

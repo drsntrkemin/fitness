@@ -158,12 +158,36 @@ await denetle('karne');
 await resim('karne');
 if (TARZ === 'iyi') check(await page.getByText('100/100').isVisible(), 'hatasız oyunda karne 100');
 else check(olaySayisi === oyun.olaylar.length, `en kötü oyunda bütün olaylar çıktı (${olaySayisi}/${oyun.olaylar.length})`);
-for (const s of ['Yol', 'Kasa', 'Defter']) {
+for (const s of ['Bölümler', 'Kasa', 'Defter']) {
   await page.getByRole('navigation').getByRole('button', { name: s }).click();
   if (s === 'Kasa') await page.getByRole('button', { name: /Ø12/ }).click();
   await denetle(s);
   await resim(s.toLowerCase());
 }
+// Temelden başlar, bölümü sıfırlar, ilk oyununa döner; ilk oyun olduğu gibi durmalı.
+const sekmeAc = (ad) => page.getByRole('navigation').getByRole('button', { name: ad }).click();
+const satir = page.locator('.yol > li').filter({ has: page.getByRole('heading', { name: 'Temel', exact: true }) });
+await sekmeAc('Bölümler');
+await satir.getByRole('button', { name: 'Buradan başla' }).click();
+await denetle('temelden başla onayı');
+await resim('temelden-basla');
+await dokun('Evet, buradan başla');
+check(await page.getByRole('heading', { name: 'Evin ayakkabısı' }).isVisible(), 'temelden başlamadı');
+const temelBasi = (await durum()).para;
+await dokun('Devam');
+await dokun('Bilmiyorum, doğrusunu göster');
+await denetle('temel denemesi');
+await page.waitForTimeout(300);
+await resim('temel-denemesi');
+await dokun('Temel bölümünü sıfırla');
+await dokun('Evet, bölümü sıfırla');
+check((await durum()).para === temelBasi && await page.getByRole('heading', { name: 'Evin ayakkabısı' }).isVisible(), 'bölüm sıfırlanmadı');
+await sekmeAc('Bölümler');
+await denetle('bölümler');
+await resim('bolumler-deneme');
+await dokun('İlk oyununa dön');
+await dokun('Evet, ilk oyunuma dön');
+check(await page.getByRole('heading', { name: /Karne/ }).isVisible() && JSON.stringify((await durum()).gecmis) === JSON.stringify(son.gecmis), 'ilk oyun olduğu gibi dönmedi');
 // İnternet kesilince de açılmalı ve oyun kaldığı yerde durmalı.
 // Yapıtta internetsiz açılış yok; orada cihazdaki kayıt silinse de oyun hesaptan geri gelmeli.
 if (YAPIT) await page.evaluate(() => localStorage.clear());
@@ -173,7 +197,7 @@ else {
 }
 await page.reload();
 check(await page.getByRole('heading', { name: /Karne/ }).waitFor().then(() => true, () => false), YAPIT ? 'oyun hesaptan geri geldi' : 'internetsiz açıldı');
-for (let i = 0; i < 12; i++) for (const s of ['Yol', 'Şantiye']) await page.getByRole('navigation').getByRole('button', { name: s }).click();
+for (let i = 0; i < 12; i++) for (const s of ['Bölümler', 'Şantiye']) await page.getByRole('navigation').getByRole('button', { name: s }).click();
 if (TARZ === 'iyi') check(await page.locator('.ev.uc canvas').isVisible(), 'sekme değiştirince ev kayboldu');
 check(errors.length === 0, `konsol hatası: ${errors.join(' | ')}`);
 await browser.close();

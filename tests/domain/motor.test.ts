@@ -200,6 +200,40 @@ describe('geri dönüp bakma', () => {
   });
 });
 
+describe('istediği bölümden başlama', () => {
+  const temelden: Eylem = { tur: 'bolumdenBasla', bolum: 1 };
+
+  test('önceki bölümler doğru yapılmış sayılır: kasa ve takvim ona göre, puan sıfırdan', () => {
+    const d = oyna(bas(), temelden);
+    // 2 gün ders + 3 gün haritacı + 10 gün kalıpçı (100 m² × 100 TL)
+    expect(d).toMatchObject({ bolum: 1, adim: 0, gun: 15, para: 90_000, hatalar: [], bayraklar: [], olayKuyrugu: [], dogrular: 0, kararlar: 0, baslananBolum: 1 });
+    expect(d.gecmis.map((g) => [g.adim, g.cevapYok, g.sonuc])).toEqual([[0, true, null], [1, true, null], [2, true, null], [3, true, null]]);
+  });
+  test('hiç oynanmamış oyundan geçince saklanacak bir şey yoktur', () => expect(oyna(bas(), temelden).ilkOyun).toBeNull());
+  test('oynanan oyun saklanır ve aynen geri gelir; girilen fiyat iki oyunda da geçerli', () => {
+    const once = oyna(bas(), ilerle, { tur: 'sec', secenek: 'boyaci' });
+    let d = oyna(once, temelden, { tur: 'goster' }, { tur: 'fiyat', id: 'beton', deger: 1500 });
+    expect(d.ilkOyun).toMatchObject({ bolum: 0, adim: 1, para: 97_000 });
+    d = oyna(d, { tur: 'ilkOyunaDon' });
+    expect(d).toEqual({ ...once, fiyatDegisiklikleri: { beton: 1500 }, ilkOyun: null });
+    expect(oyna(d, { tur: 'ilkOyunaDon' })).toBe(d);
+  });
+  test('denemeden denemeye geçince ilk oyun kaybolmaz, bölüm başına ve oyunun başına dönünce de', () => {
+    const once = oyna(bas(), ilerle);
+    for (const e of [temelden, { tur: 'bolumBasinaDon' }, { tur: 'bastanBasla' }] as Eylem[]) {
+      expect(oyna(once, temelden, { tur: 'goster' }, ilerle, e).ilkOyun).toMatchObject({ adim: 1, gun: 2 });
+    }
+  });
+  test('bölüm başına dönünce seçilen bölümün başındadır', () => {
+    const d = oyna(bas(), temelden);
+    expect(oyna(d, { tur: 'goster' }, ilerle, { tur: 'bolumBasinaDon' })).toEqual(d);
+  });
+  test('olmayan bölüm yok sayılır', () => {
+    const d = bas();
+    for (const bolum of [-1, 2, 0.5]) expect(oyna(d, { tur: 'bolumdenBasla', bolum })).toBe(d);
+  });
+});
+
 test('denetimde kaçırılan madde iz ve hata bırakır, hepsi bulunursa doğru sayılır', () => {
   const kacan = oyna(adimda(1, 2), { tur: 'isaretle', secilenler: ['l'] });
   expect(kacan.bayraklar).toEqual(['takozsuz']);

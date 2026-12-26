@@ -12,6 +12,7 @@ export function Karne({ oyun, d, yap }: { oyun: Oyun; d: Durum; yap: (e: Eylem) 
       <h1>Karne: {k.unvan}</h1>
       <p className="puan"><b>{k.puan}</b>/100</p>
       <p>{k.yorum}</p>
+      {!!d.baslananBolum && <p className="yardim">{oyun.bolumler[d.baslananBolum].ad} bölümünden başladın. Puan yalnız oynadığın bölümleri sayar.</p>}
       <dl className="bedel">
         <div><dt>Doğru karar</dt><dd>{d.dogrular}/{d.kararlar}</dd></div>
         <div><dt>Evin maliyeti</dt><dd>{para(k.gider)}</dd></div>

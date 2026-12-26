@@ -15,7 +15,7 @@ export function baslangic(oyun: Oyun): Durum {
   const d: Durum = {
     surum: 1, para: oyun.baslangicPara, gun: 0, guven: BASLANGIC_GUVENI, bolum: 0, adim: 0, dugum: null,
     adimBitti: false, sonuc: null, mesajlar: [], giris: { para: oyun.baslangicPara, gun: 0 }, gecmis: [], denenen: [], denemeSayisi: 0, kayitlar: [], bayraklar: [], hatalar: [],
-    dogrular: 0, kararlar: 0, terimler: [], olayKuyrugu: [], ustaAdlari: {}, fiyatDegisiklikleri: {}, bolumBasi: null, bitti: false,
+    dogrular: 0, kararlar: 0, terimler: [], olayKuyrugu: [], ustaAdlari: {}, fiyatDegisiklikleri: {}, bolumBasi: null, ilkOyun: null, bitti: false,
   };
   return bolumeGir(oyun, d, 0);
 }
@@ -91,7 +91,7 @@ function dogruCevap(a: Adim): Eylem | null {
 
 /** Eski sürümün kaydında geçmiş yoktur: geçilen sayfalar yazılır, cevapları bilinmez. */
 export function gecmisiTamamla(oyun: Oyun, d: Durum): Durum {
-  if (d.gecmis && d.giris) return d;
+  if (d.gecmis && d.giris && d.ilkOyun !== undefined) return d;
   const gecmis = oyun.bolumler.flatMap((b, bolum) => b.adimlar.map((a, adim): GecmisSayfa => {
     const e = dogruCevap(a);
     return {
@@ -100,7 +100,7 @@ export function gecmisiTamamla(oyun: Oyun, d: Durum): Durum {
       denenen: e?.tur === 'sirala' ? e.sira : e?.tur === 'isaretle' ? e.secilenler : [],
     };
   })).filter((g) => d.bitti || g.bolum < d.bolum || (g.bolum === d.bolum && g.adim < d.adim));
-  return { ...d, giris: d.giris ?? girdigiHal(d), gecmis: d.gecmis ?? gecmis };
+  return { ...d, giris: d.giris ?? girdigiHal(d), gecmis: d.gecmis ?? gecmis, ilkOyun: d.ilkOyun ?? null };
 }
 
 function adimaGir(oyun: Oyun, d: Durum, bolum: number, adim: number): Durum {
@@ -117,7 +117,11 @@ function bolumeGir(oyun: Oyun, d: Durum, bolum: number): Durum {
   const id = oyun.bolumler[bolum].id;
   const olayKuyrugu = oyun.olaylar.filter((o) => o.bolum === id && d.bayraklar.includes(o.bayrak)).map((o) => o.id);
   const s: Durum = { ...adimaGir(oyun, d, bolum, 0), olayKuyrugu, bolumBasi: null };
-  return { ...s, bolumBasi: JSON.stringify({ ...s, gecmis: [] }) };
+  return bolumBasiniYaz(s);
+}
+
+function bolumBasiniYaz(s: Durum): Durum {
+  return { ...s, bolumBasi: JSON.stringify({ ...s, bolumBasi: null, gecmis: [], ilkOyun: null }) };
 }
 
 function bitir(d: Durum, dogru: boolean, sonuc: Sonuc): Durum {
@@ -262,16 +266,39 @@ function goster(oyun: Oyun, d: Durum): Durum {
   return { ...s, dogrular: d.dogrular, sonuc: { ...sonuc, gosterildi: true } };
 }
 
+const KALITE = { iyi: 0, idare: 1, kotu: 2 };
+
+/** Seçilen bölümün başı. Öncekiler doğru yapılmış sayılır: kasa, takvim ve ev ona göredir, puan bu bölümden başlar. */
+export function bolumdenBasla(oyun: Oyun, d: Durum, bolum: number): Durum {
+  let s: Durum = { ...baslangic(oyun), fiyatDegisiklikleri: d.fiyatDegisiklikleri };
+  while (s.bolum < bolum) {
+    const a = suankiAdim(oyun, s);
+    if (a.tur === 'bilgi' || s.adimBitti) s = isle(oyun, s, { tur: 'ilerle' });
+    else if (a.tur === 'konusma') s = sec(oyun, s, [...a.dugumler[s.dugum!].secenekler].sort((x, y) => KALITE[x.kalite] - KALITE[y.kalite])[0].id);
+    else s = isle(oyun, s, dogruCevap(a)!);
+  }
+  const basladi = d.bolum !== (d.baslananBolum ?? 0) || d.adim > 0 || d.adimBitti || d.denemeSayisi > 0 || d.bitti;
+  return bolumBasiniYaz({
+    ...s, dogrular: 0, kararlar: 0, baslananBolum: bolum,
+    gecmis: s.gecmis.map((g) => ({ ...g, sonuc: null, cevapYok: true })),
+    ilkOyun: d.ilkOyun ?? (basladi ? d : null),
+  });
+}
+
 export function isle(oyun: Oyun, d: Durum, e: Eylem): Durum {
   switch (e.tur) {
     case 'bastanBasla':
-      return { ...baslangic(oyun), fiyatDegisiklikleri: d.fiyatDegisiklikleri };
+      return { ...baslangic(oyun), fiyatDegisiklikleri: d.fiyatDegisiklikleri, ilkOyun: d.ilkOyun };
+    case 'bolumdenBasla':
+      return oyun.bolumler[e.bolum] ? bolumdenBasla(oyun, d, e.bolum) : d;
+    case 'ilkOyunaDon':
+      return d.ilkOyun ? { ...d.ilkOyun, fiyatDegisiklikleri: d.fiyatDegisiklikleri, ilkOyun: null } : d;
     case 'bolumBasinaDon': {
       if (!d.bolumBasi) return d;
       const bas = JSON.parse(d.bolumBasi) as Durum;
       return {
         ...bas, giris: bas.giris ?? girdigiHal(bas), gecmis: d.gecmis.filter((g) => g.bolum < bas.bolum),
-        bolumBasi: d.bolumBasi, fiyatDegisiklikleri: d.fiyatDegisiklikleri,
+        bolumBasi: d.bolumBasi, fiyatDegisiklikleri: d.fiyatDegisiklikleri, ilkOyun: d.ilkOyun,
       };
     }
     case 'fiyat': {

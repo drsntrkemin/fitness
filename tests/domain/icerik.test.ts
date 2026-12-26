@@ -2,7 +2,8 @@ import { oyun } from '../../src/content';
 import { EV } from '../../src/content/ev';
 import { TERIMLER } from '../../src/content/terimler';
 import { USTALAR } from '../../src/content/ustalar';
-import { toplamGider } from '../../src/domain/motor';
+import { evParcalari } from '../../src/domain/evParcalari';
+import { baslangic, isle, toplamGider } from '../../src/domain/motor';
 import { donMevsimi } from '../../src/domain/takvim';
 import type { Adim, Etki } from '../../src/domain/types';
 import { sonunaKadarOyna } from './otomatikOyuncu';
@@ -150,5 +151,21 @@ test('hiçbir şey bilmeyen oyuncu da sonuna kadar gider; gösterilen cevap hata
 test('bütün sayfalar saklansa da kayıt hesaba sığar', () => {
   const d = sonunaKadarOyna(oyun, 'kotu');
   expect(d.gecmis.length).toBe(adimlar.length + oyun.olaylar.length);
-  expect(new TextEncoder().encode(JSON.stringify(d)).length).toBeLessThan(180_000);
+  // En büyük kayıt: saklanan ilk oyun da, bölümden başlanan oyun da en kötü hâliyle sonuna gelmiş.
+  expect(new TextEncoder().encode(JSON.stringify({ ...d, ilkOyun: d })).length).toBeLessThan(230_000);
+});
+
+test('her bölümden başlanabilir: ev o aşamadadır, kasa eksiye düşmez, hata taşınmaz, oyun sonuna gider', () => {
+  let onceki = { gun: -1, parca: -1 };
+  oyun.bolumler.forEach((b, bolum) => {
+    const d = isle(oyun, baslangic(oyun), { tur: 'bolumdenBasla', bolum });
+    const parca = evParcalari(oyun, d).size;
+    expect(d.para, b.ad).toBeGreaterThan(0);
+    expect([d.bolum, d.adim, d.hatalar.length, d.bayraklar.length, d.olayKuyrugu.length], b.ad).toEqual([bolum, 0, 0, 0, 0]);
+    expect(d.gun, b.ad).toBeGreaterThan(onceki.gun);
+    expect(parca, b.ad).toBeGreaterThanOrEqual(onceki.parca);
+    onceki = { gun: d.gun, parca };
+    const son = sonunaKadarOyna(oyun, 'iyi', undefined, d);
+    expect([son.bitti, son.dogrular], b.ad).toEqual([true, son.kararlar]);
+  });
 });

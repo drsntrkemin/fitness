@@ -4,8 +4,8 @@ import type { Durum, Eylem, Oyun, Secenek } from '../../src/domain/types';
 const SIRA: Record<Secenek['kalite'], number> = { iyi: 0, idare: 1, kotu: 2 };
 
 /** Oyunu baştan sona en iyi ya da en kötü seçimlerle oynar; her durumu ziyaret eder. */
-export function sonunaKadarOyna(oyun: Oyun, tarz: 'iyi' | 'kotu' | 'bilmiyor', gor: (d: Durum, e: Eylem) => void = () => {}): Durum {
-  let d = baslangic(oyun);
+export function sonunaKadarOyna(oyun: Oyun, tarz: 'iyi' | 'kotu' | 'bilmiyor', gor: (d: Durum, e: Eylem) => void = () => {}, ilk: Durum = baslangic(oyun)): Durum {
+  let d = ilk;
   const yap = (e: Eylem) => { gor(d, e); d = isle(oyun, d, e); };
   for (let i = 0; i < 2000 && !d.bitti; i++) {
     if (d.olayKuyrugu.length) { yap({ tur: 'olayKapat' }); continue; }

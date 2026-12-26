@@ -143,6 +143,10 @@ export interface Durum {
   ustaAdlari: Record<string, string>;
   fiyatDegisiklikleri: Record<string, number>;
   bolumBasi: string | null;
+  /** Oyuncu bu bölümden başladıysa sırası; öncekiler doğru yapılmış sayıldı. */
+  baslananBolum?: number;
+  /** Başka bölümden başlarken saklanan ilk oyun. */
+  ilkOyun: Durum | null;
   bitti: boolean;
 }
 
@@ -157,4 +161,6 @@ export type Eylem =
   | { tur: 'olayKapat' }
   | { tur: 'fiyat'; id: string; deger: number | null }
   | { tur: 'bolumBasinaDon' }
+  | { tur: 'bolumdenBasla'; bolum: number }
+  | { tur: 'ilkOyunaDon' }
   | { tur: 'bastanBasla' };

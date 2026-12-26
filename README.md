@@ -5,6 +5,7 @@ Arsası alınmış iki katlı bir müstakil evi, ruhsattan iskâna kadar doğru 
 - **11 bölüm, 82 adım:** izinler, şantiye, kazı, temel, iskelet, çatı ve duvar, tesisat, sıva ve şap, dış yalıtım, ince işler, iskân.
 - **Kararlar:** kimi çağıracağını seçersin, teklif alıp pazarlık edersin, demir ve beton sipariş edersin, denetçiyle hata ararsın, “gerek yok abi” diyen ustayı ikna edersin.
 - **Zorlamaz:** yanlış cevap oyunu kilitlemez. Bilmeyen “doğrusunu göster” der; o soru puan getirmez, hata da yazmaz.
+- **İstediği bölümden:** Bölümler sayfasından herhangi bir bölümden başlanır, öncesi doğru yapılmış sayılır. İlk oyun saklanır, ona dönülebilir. Bulunulan bölüm ya da bütün oyun sıfırlanabilir.
 - **Geri ve Kaydet:** geçilen sayfalara dönüp verilen cevaplara bakılır, cevap değişmez. Her hamle kendiliğinden kaydedilir, düğmeyle de kaydedilebilir.
 - **Üç boyutlu ev:** her iş bitince büyür. Yakından bakınca katların içi, borular ve demirler görünür; dokunulan parça adını söyler. Üç boyutu açamayan telefonda düz çizim kullanılır.
 - **Sonuçlar:** geçiştirilen iş, sonraki bir bölümde daha pahalı geri gelir (36 olay). Sonda karne vardır.
