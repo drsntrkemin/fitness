@@ -252,3 +252,25 @@ test('bölüm listesinde yalnız bulunulan bölüm sıfırlanır, ötekilerden b
   await u.click(sekme('Şantiye'));
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Temeli sıraya diz');
 });
+
+test('gerçek hikâye cevap verilince görünür, kaynağı yazar ve deftere geçer', async () => {
+  const u = ac(adimda('denizlik'));
+  expect(screen.queryByRole('heading', { name: 'Gerçek hikâye' })).toBeNull();
+  await u.click(screen.getByRole('button', { name: 'Bilmiyorum, doğrusunu göster' }));
+  const kutu = screen.getByRole('heading', { name: 'Gerçek hikâye' }).closest('aside')!;
+  expect(kutu).toHaveTextContent('parkeci gelememiş');
+  expect(kutu).toHaveTextContent('Ekşi Şeyler');
+  await u.click(sekme('Defter'));
+  expect(screen.queryByRole('heading', { name: 'Başkalarının başına gelenler' })).toBeNull();
+  await u.click(sekme('Şantiye'));
+  await u.click(screen.getByRole('button', { name: 'Devam' }));
+  await u.click(sekme('Defter'));
+  expect(screen.getByRole('heading', { name: 'Başkalarının başına gelenler' })).toBeInTheDocument();
+  expect(screen.getByText(/parkeci gelememiş/)).toBeInTheDocument();
+});
+
+test('hikâyesi olmayan sayfada boş kutu çıkmaz', async () => {
+  const u = ac(adimda('haritaci'));
+  await u.click(screen.getByRole('button', { name: 'Bilmiyorum, doğrusunu göster' }));
+  expect(screen.queryByRole('heading', { name: 'Gerçek hikâye' })).toBeNull();
+});

@@ -29,6 +29,22 @@ export const catiDuvar: Bolum = {
       ders: 'İlk sıra tuğla dizilince odaları gezip kapı ve pencere yerlerini kontrol et. Yanlışı o gün görmek bedava, duvar bitince görmek pahalı.',
     },
     {
+      tur: 'konusma', id: 'usta-kotuleme', baslik: '“Seni kazıklamışlar”', usta: 'duvarci', terimler: ['mastar'],
+      ilk: 'a',
+      dugumler: {
+        a: {
+          soz: '“Bu kolonu kim dökmüş abi? Eğri bu, eğri! Seni kazıklamışlar. Keşke önce bana gelseydin.”',
+          secenekler: [
+            { id: 'mastar', metin: 'Olabilir. Getir mastarı, kaç santim eğriymiş birlikte bakalım.', cevap: '“…Bir santim bile değilmiş. Eh, bu kadarı her evde olur.”', kalite: 'iyi', etki: { guven: 3 } },
+            { id: 'sonraki', metin: 'Sen gidince sıvacı da seni kötüleyecek, biliyorsun değil mi?', cevap: '“Kötüler valla! Geçen sefer arkamdan ‘bu duvarı gece mi ördü’ demiş.”', kalite: 'iyi', etki: { guven: 3 } },
+            { id: 'kavga', metin: 'Öyle mi? Kalıpçıyı arayıp ağzının payını vereyim!', cevap: '“Ara ara.” Kalıpçı kızdı, sahanlıkta bıraktığı küçük işi tamamlamaya gelmedi.', kalite: 'kotu', etki: { ek: { ad: 'Kalıpçının yarım bıraktığı iş', tutar: 8_000 }, gun: 2, guven: -4 } },
+          ],
+        },
+      },
+      ders: 'Yeni gelen usta çoğu zaman öncekini kötüler, bazen de fiyatı artırmaya zemin hazırlar. Lafla değil ölçüyle konuş: mastarı dayat, şakülü sarkıt. Ölçü gerçekten bozuksa kavga etme, denetçiye göster.',
+      hikaye: { metin: 'Ev yapım günlüğü tutan biri bunu herkese baştan söylüyor: gelen her ustaya göre sen hep kazıklanmışsındır. İşten memnunsan lafı uzatma, yoluna devam et.', kaynak: 'Ekşi Şeyler, bir ev yapım günlüğü' },
+    },
+    {
       tur: 'konusma', id: 'lento', baslik: 'Pencerenin üstü', usta: 'duvarci', terimler: ['lento'],
       ilk: 'a',
       dugumler: {
@@ -55,6 +71,22 @@ export const catiDuvar: Bolum = {
       ],
       ders: 'Usta “bitti” deyince değil, sen kontrol edince biter. Şakül duvarın dikliğini, mastar düzlüğünü gösterir.',
       etki: { gun: 1 },
+    },
+    {
+      tur: 'isaretle', id: 'cati-teklif-oku', baslik: 'Teklifte yazmayan', usta: 'sef', terimler: ['oluk', 'mahya'],
+      durumMetni: 'Bir çatıcının kâğıdı geldi. Murat Bey: “Fiyatı güzel. Ama bir teklifte yazan değil, yazmayan can yakar. Neleri sorduralım?”',
+      soru: 'Kâğıtta eksik ya da belirsiz olanları işaretle.',
+      maddeler: [
+        { id: 'oluk', metin: 'Yağmur oluğu ve aşağı inen borusu hiç geçmiyor', isaretlenmeli: true, aciklama: 'Oluksuz çatının suyu duvara ve temelin dibine iner. Sonradan takmak yeniden iskele ister.', kacirma: { bayrak: 'oluksuz', hata: 'catiTeklif' } },
+        { id: 'sac', metin: 'Baca dibine ve dereye konacak saçtan söz edilmiyor', isaretlenmeli: true, aciklama: 'Çatı en çok oralardan akar. “Fiyata dahil” diye yazdırılır.', kacirma: { hata: 'catiTeklif', ek: { ad: 'Baca ve dere sacı', tutar: 9_000 } } },
+        { id: 'miktar', metin: 'Malzeme için “çıktığı kadar” yazıyor, miktar yok', isaretlenmeli: true, aciklama: 'Kesilen kiremit, üst üste binen örtü, tepedeki mahya… Miktar yazmazsa her hafta yeni bir fatura gelir.', kacirma: { hata: 'catiTeklif', ek: { ad: 'Çatıda sonradan çıkan malzeme', tutar: 14_000 } } },
+        { id: 'marka', metin: 'Kiremidin markası ve cinsi yazılı', isaretlenmeli: false, aciklama: 'İyi. Ne geleceğini biliyorsun.' },
+        { id: 'yagmur', metin: 'Son ödeme, ilk kuvvetli yağmurdan sonra yazıyor', isaretlenmeli: false, aciklama: 'Senin yararına. Akarsa paranın sonu sende.' },
+        { id: 'iskele', metin: 'İskeleyi kimin kuracağı yazılı', isaretlenmeli: false, aciklama: 'İyi. Sonradan tartışma çıkmaz.' },
+      ],
+      ders: 'Teklifi alınca eksik satır ara: oluk, iniş borusu, baca ve dere sacı, mahya, örtü, fire, iskele, nakliye. “Dahil mi?” diye tek tek sor, cevabını kâğıda yazdır. Konuşulmamış iş, sonradan en pahalı iştir.',
+      dayanak: 'Binalarda Su Yalıtımı Yönetmeliği madde 14: çatının suyu en kısa yoldan binadan uzaklaştırılır.',
+      hikaye: { metin: 'Çatısı en çok 14 bin liraya biter sanan biri 25 bin liraya bitirmiş. Oluk, baca sacı, mahya bandı ve sonradan alınan dört top örtü hiç hesapta yokmuş.', kaynak: 'Ekşi Şeyler, bir ev yapım günlüğü' },
     },
     {
       tur: 'teklif', id: 'cati-teklif', baslik: 'Çatı işi', usta: 'catici', terimler: ['oturtma-cati', 'mertek'],

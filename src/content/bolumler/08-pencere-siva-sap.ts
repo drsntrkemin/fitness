@@ -32,6 +32,22 @@ export const pencereSivaSap: Bolum = {
       etki: { kalemler: [{ fiyat: 'pencere', miktar: 35 }], gun: 10 },
     },
     {
+      tur: 'isaretle', id: 'denizlik', baslik: 'Bir bardak su', usta: 'pencereci', terimler: ['denizlik', 'damlalik'],
+      durumMetni: 'Pencerelerin dışına mermerler kondu. Tuncay birinin üstüne bir bardak su döktü: “Gel bak abi, su nereye gidiyor?”',
+      soru: 'Hangi mermerler sökülüp yeniden konsun?',
+      maddeler: [
+        { id: 'egim', metin: 'Dökülen su pencereye doğru geri geliyor', isaretlenmeli: true, aciklama: 'Ters eğim. Yağmur içeri yürür, duvarı ve şapı ıslatır. Mermer dışarı doğru hafif eğimli konur.', kacirma: { bayrak: 'denizlik-ters', hata: 'denizlik' } },
+        { id: 'kisa', metin: 'Mermer bugünkü duvarla aynı hizada bitiyor', isaretlenmeli: true, aciklama: 'Yalıtım levhası ve sıva gelince mermer duvarın içinde kalır. Levhanın kalınlığı eklenir, birkaç santim de dışarı taşar.', kacirma: { bayrak: 'denizlik-ters', hata: 'denizlik' } },
+        { id: 'oyuk', metin: 'Mermerin altında, dış kenarına yakın ince bir oyuk var', isaretlenmeli: false, aciklama: 'Adı damlalık. Su oradan damlar, duvara yürüyemez.' },
+        { id: 'uc', metin: 'Mermerin iki ucu yan duvarın içine biraz giriyor', isaretlenmeli: false, aciklama: 'Doğru. Su yan taraftan duvara sızmasın diye.' },
+        { id: 'damar', metin: 'Taşın rengi bir ucundan öbürüne biraz değişiyor', isaretlenmeli: false, aciklama: 'Doğal taş böyledir.' },
+      ],
+      ders: 'Pencerenin dışındaki bu taşa denizlik denir. Üç şeye bak: dışarı eğimli mi, altında damlalık var mı, dış yalıtım gelince de duvarın dışında kalacak mı? Denemesi bir bardak su.',
+      dayanak: 'Resmî birim fiyat tarifi, dış denizlik: eğimi ve damlalığı projesine göre hazırlanır.',
+      hikaye: { metin: 'Bir evde mermerlerin eğimi ters konmuş. Su doğramalara dayanmış, şapı ıslatmış, şap kurumayınca parkeci gelememiş.', kaynak: 'Ekşi Şeyler, bir ev yapım günlüğü' },
+      etki: { ek: { ad: 'Pencere önü mermerleri', tutar: 15_000 }, gun: 1 },
+    },
+    {
       tur: 'teklif', id: 'siva-teklif', baslik: 'Sıva işi', usta: 'sivaci', terimler: ['ano'],
       durumMetni: 'Duvar ve tavan toplam 670 m² iç sıva. Tavanlar ve duvarlar dahil, malzeme ustadan. Pencere boşluklarının düşülüp düşülmediğini sor.',
       kalemler: [{ fiyat: 'siva', miktar: 670 }],
@@ -42,6 +58,30 @@ export const pencereSivaSap: Bolum = {
       ],
       ozensizBayrak: 'siva-dalgali',
       ders: 'Sıvadan önce duvara çekilen düz şeritlere ano denir, usta mastarını onların üstünde gezdirir. Sıvayı teslim alırken duvara yandan ışık tut: kusur gölgesinden belli olur.',
+    },
+    {
+      tur: 'konusma', id: 'beton-astar', baslik: 'Cam gibi beton', usta: 'sivaci', terimler: ['beton-astari'],
+      ilk: 'a',
+      dugumler: {
+        a: {
+          soz: '“Bu tavan cam gibi çıkmış abi, kalıp iyiymiş. Astarla uğraşmayalım, alçıyı doğrudan çekeyim.”',
+          secenekler: [
+            { id: 'cek', metin: 'Düzgünse daha iyi, çek gitsin.', cevap: '“Akşama bu oda biter.”', kalite: 'kotu', etki: { bayrak: 'siva-dokuluyor', hata: 'betonAstar' } },
+            { id: 'astar', metin: 'Cam gibi olduğu için tutmaz ya. Önce kalıp yağını temizleyin, sonra brüt beton astarı sürün.', cevap: '“Haklısın. Geçen sene bir tavan indi, Allah’tan altında kimse yoktu. Astarı sürüyorum.”', kalite: 'iyi', etki: { ek: { ad: 'Brüt beton astarı', tutar: 6_000 }, gun: 1, guven: 1 } },
+            { id: 'neden', metin: 'Düz yüzeye sıva daha iyi yapışmaz mı?', cevap: '“Camdan kayan yağmuru düşün abi. Sıva tutunacak pürüz ister.”', kalite: 'idare', sonraki: 'b' },
+          ],
+        },
+        b: {
+          soz: '“Sürelim mi astarı? Kumlu bir şey, kuruyunca duvar zımpara gibi oluyor. Bir gün bekletir.”',
+          secenekler: [
+            { id: 'sur', metin: 'Sür. Tuğlayla betonun birleştiği yere de file koy, orası çatlar.', cevap: '“O da doğru. İki malzeme ayrı ayrı oynar, aralarında çizgi çıkar.”', kalite: 'iyi', etki: { ek: { ad: 'Brüt beton astarı', tutar: 6_000 }, gun: 1 } },
+            { id: 'gec', metin: 'Bir gün beklemeyelim, geç.', cevap: '“Sen bilirsin abi. Altında durma da.”', kalite: 'kotu', etki: { bayrak: 'siva-dokuluyor', hata: 'betonAstar' } },
+          ],
+        },
+      },
+      ders: 'Düz kalıptan çıkan betonun yüzü pürüzsüz ve yağlıdır; sıva zamanla kabuk gibi ayrılır. Önce yağ temizlenir, sonra kumlu bir astar sürülür, kuruyunca sıva atılır. Tuğla ile betonun birleştiği çizgiye de file konur.',
+      dayanak: 'Boya üreticilerinin brüt beton astarı teknik föyleri: kalıp yağı temizlenmeden sürülmez.',
+      hikaye: { metin: 'Pürüzsüz betona sevinen bir ev sahibine forumda uyarı gelmiş: araya yapışmayı sağlayan astar sürülmezse sıva zamanla kabuk kabuk dökülür.', kaynak: 'agaclar.net forumu' },
     },
     {
       tur: 'konusma', id: 'banyo-siva', baslik: 'Banyoda da alçı mı?', usta: 'sivaci', terimler: ['kara-siva'],
@@ -56,6 +96,31 @@ export const pencereSivaSap: Bolum = {
         },
       },
       ders: 'Kuru odalarda alçı sıva kullanılır, hızlı ve düzdür. Banyo, tuvalet gibi ıslak yerlerde çimento esaslı sıva atılır; halk arasında kara sıva denir. Fayans buna sağlam tutunur.',
+    },
+    {
+      tur: 'konusma', id: 'isitma-borusu', baslik: 'Kılıflı boru', usta: 'tesisatci',
+      durumMetni: 'Sıva bitti, yere yalıtım levhası serildi. Sırada şapın altında kalacak ısıtma borusu var.',
+      ilk: 'a',
+      dugumler: {
+        a: {
+          soz: '“Elimde kılıflı boru kaldı abi, dışında plastik hortumu var. Isıtmaya onu döşeyeyim mi? Hem daha sağlam, hem ucuza gelir.”',
+          secenekler: [
+            { id: 'kilifli', metin: 'Sağlam olsun, kılıflıyı döşe.', cevap: '“Döşedim, taş gibi.” Taş gibi soğuk olduğu kışın anlaşılacak.', kalite: 'kotu', etki: { bayrak: 'kilifli-boru', hata: 'kilifliBoru' } },
+            { id: 'ciplak', metin: 'Olmaz, kılıfın içi hava, ısı şapa geçmez. Yerden ısıtma borusu döşe, aralığı da projedeki gibi olsun.', cevap: '“Doğru. Kılıflı boru musluğa, peteğe giden boru. Karıştırmayalım.”', kalite: 'iyi', etki: { guven: 1 } },
+            { id: 'neden', metin: 'Kılıf ne işe yarıyor?', cevap: '“Boru bozulursa içinden çekip değiştirirsin. Bir de sıcak su yolda soğumaz.”', kalite: 'idare', sonraki: 'b' },
+          ],
+        },
+        b: {
+          soz: '“Dur bir dakika… Su yolda soğumazsa oda nasıl ısınacak?”',
+          secenekler: [
+            { id: 'iste', metin: 'İşte ondan. Isıtma borusu kılıfsız döşenip şapa gömülecek.', cevap: '“Kendi ağzımla yakalandım. Kılıflıyı arabaya geri atıyorum.”', kalite: 'iyi' },
+            { id: 'fazla', metin: 'Suyu biraz fazla ısıtırız, olur.', cevap: '“Olur da… faturayı ben görmeyeyim.”', kalite: 'kotu', etki: { bayrak: 'kilifli-boru', hata: 'kilifliBoru' } },
+          ],
+        },
+      },
+      ders: 'Yerden ısıtmada boru şapa doğrudan değer, ısı oradan odaya yayılır. Kılıflı boru ısıyı içinde tutar. Boruların aralığı ve her odanın ayrı hattı projede yazar. Şap dökülmeden say, fotoğrafını çek.',
+      dayanak: 'Yaygın uygulama; boru aralığını ısıtma projesi belirler.',
+      hikaye: { metin: 'Evinin borusunu kendi döşeyen biri kılıflı boru kullanmış, üstüne beton ve fayans yapılmış. Kombiyi yakınca zemin ısınmamış, sonunda salona petek taktırmış.', kaynak: 'Donanım Haber forumu' },
     },
     {
       tur: 'bilgi', id: 'sap-dok', baslik: 'Şap günü', terimler: ['sap', 'genlesme-bandi'],

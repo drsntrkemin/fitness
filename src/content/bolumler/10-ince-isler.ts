@@ -78,6 +78,30 @@ export const inceIsler: Bolum = {
       dayanak: 'Yaygın uygulama; kesin sınırı parke üreticisi yazar.',
     },
     {
+      tur: 'konusma', id: 'parke-silte', baslik: 'Bulut gibi şilte', usta: 'parkeci', terimler: ['silte'],
+      ilk: 'a',
+      dugumler: {
+        a: {
+          soz: '“Parkenin altına en kalın şilteyi getirdim abi. Bulut gibi, ses de geçirmez. Öbürü incecik bir şey, para etmez.”',
+          secenekler: [
+            { id: 'kalin', metin: 'Kalın olsun, ayağımız rahat etsin.', cevap: '“Terliğe gerek kalmayacak.” Kışın en çok terlik satılan ev bu olacak.', kalite: 'kotu', etki: { bayrak: 'kalin-silte', hata: 'kalinSilte' } },
+            { id: 'ince', metin: 'Altta yerden ısıtma var. Paketinde “yerden ısıtmaya uygundur” yazanı getir, parkesi de öyle olsun.', cevap: '“Doğru ya, sıcağı yere hapsedecektim. Uygun olanı getiriyorum.”', kalite: 'iyi', etki: { ek: { ad: 'Yerden ısıtmaya uygun şilte', tutar: 2_500 }, guven: 1 } },
+            { id: 'fark', metin: 'Kalınla incenin farkı ne?', cevap: '“Kalın olan sesi de ısıyı da daha çok tutuyor.”', kalite: 'idare', sonraki: 'b' },
+          ],
+        },
+        b: {
+          soz: '“Isıyı tutması iyi bir şey, değil mi?”',
+          secenekler: [
+            { id: 'yerden', metin: 'Bizde ısı yerden geliyor, tutarsa aşağıda kalır. Isıtmaya uygun olanı ser.', cevap: '“Şimdi jeton düştü.”', kalite: 'iyi', etki: { ek: { ad: 'Yerden ısıtmaya uygun şilte', tutar: 2_500 } } },
+            { id: 'iyi', metin: 'İyi tabii, ser.', cevap: '“Seriyorum.”', kalite: 'kotu', etki: { bayrak: 'kalin-silte', hata: 'kalinSilte' } },
+          ],
+        },
+      },
+      ders: 'Yerden ısıtmalı evde hem parkenin hem şiltenin paketinde “yerden ısıtmaya uygundur” yazmalı. Üreticiler ikisinin toplam ısı direnci için çoğunlukla 0,15 sınırını verir; kalın bir şilte bunu tek başına doldurabilir.',
+      dayanak: 'Parke ve şilte üreticilerinin döşeme talimatları.',
+      hikaye: { metin: 'Yerden ısıtmalı bir evde parkeciler sıradan şilte sermiş. Ev sahibi hepsini söktürüp parke satıcısının önerdiği şilteyi serdirmiş.', kaynak: 'Donanım Haber forumu' },
+    },
+    {
       tur: 'siparis', id: 'parke', baslik: 'Parke siparişi',
       durumMetni: 'Odalar, salon ve koridor toplam 140 m². Aynı kamyonla iç kapılar, dış kapı, mutfak dolabı ve merdiven kaplaması da geliyor.',
       soru: 'Kaç metrekare parke istersin?',
@@ -87,6 +111,23 @@ export const inceIsler: Bolum = {
       eksikMetni: 'Koridorun yarısı açık kaldı. Aynı partiden parke bulmak bir hafta sürdü, tonu da biraz farklı.',
       fazlaMetni: 'Paketler arttı. Açılmamış paketi bayi geri alabilir, almadan önce sormayı öğrendin.',
       ekEtki: { kalemler: [{ fiyat: 'icKapi', miktar: 10 }, { fiyat: 'celikKapi', miktar: 1 }, { fiyat: 'mutfak', miktar: 6 }, { fiyat: 'merdiven', miktar: 1 }], gun: 11 },
+    },
+    {
+      tur: 'konusma', id: 'rotus', baslik: 'Herkes bir yeri çizdi', usta: 'boyaci', terimler: ['rotus'],
+      durumMetni: 'Kapılar, dolaplar ve süpürgelikler takıldı. Duvarlarda sekiz dokuz çizik, iki köşede kırık var.',
+      ilk: 'a',
+      dugumler: {
+        a: {
+          soz: '“Ben boyayı teslim ettim abi. Çiziği yapan ben değilim. Gelirim ama yevmiyemi yazarım, küçük iş büyük iş bilmem.”',
+          secenekler: [
+            { id: 'dahil', metin: 'Son kat ve rötuş fiyatın içindeydi. Listeyi çıkardım, hepsi bir günde biter.', cevap: '“Liste de yapmışsın… Tamam, yarın geliyorum. Çayı demle.”', kalite: 'iyi', etki: { gun: 1 } },
+            { id: 'ode', metin: 'Peki, her çağırdığımda yevmiyeni vereyim.', cevap: '“O zaman üç kere gelirim.”', kalite: 'idare', etki: { ek: { ad: 'Rötuş yevmiyeleri', tutar: 9_000 }, gun: 2 } },
+            { id: 'kendim', metin: 'Boya bende var, fırçayı ben vururum.', cevap: '“Vur abi, sonra beni ararsın.” Duvar yama yama oldu, baştan boyandı.', kalite: 'kotu', etki: { ek: { ad: 'Yamalı duvarları yeniden boyatma', tutar: 14_000 }, gun: 3 } },
+          ],
+        },
+      },
+      ders: 'Kapı, dolap ve priz takılırken duvar mutlaka çizilir. Boyacıyla baştan “son kat ve rötuş dahil” diye anlaş, son ödemeyi ona kadar tut. Bir kutu boya sakla, renk kodunu da bir yere yaz.',
+      hikaye: { metin: 'Ev günlüğü tutan biri uyarıyor: rötuş baştan konuşulmazsa üç beş saatlik iş için yevmiyeci aranıyor, istenen fiyat da iş kadar küçük olmuyor.', kaynak: 'Ekşi Şeyler, bir ev yapım günlüğü' },
     },
   ],
 };

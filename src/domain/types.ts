@@ -29,7 +29,10 @@ export interface Etki {
 
 export interface Usta { ad: string; is: string; renk: string; baret: boolean }
 
-interface AdimTemel { id: string; baslik: string; terimler?: string[]; dayanak?: string }
+/** Ev yaptıranların forumlarda anlattığı bir olay, kendi sözlerimizle. */
+export interface Hikaye { metin: string; kaynak: string }
+
+interface AdimTemel { id: string; baslik: string; terimler?: string[]; dayanak?: string; hikaye?: Hikaye }
 
 export interface BilgiAdimi extends AdimTemel {
   tur: 'bilgi'; metin: string[]; onemli?: string; etki?: Etki;
@@ -85,12 +88,17 @@ export interface Olay {
   baslik: string; metin: string; etki: Etki; ders: string;
 }
 
+/** Bölüm bölüm, sayfaların kimlikleri. */
+export type Duzen = readonly (readonly string[])[];
+
 export interface Oyun {
   bolumler: Bolum[];
   olaylar: Olay[];
   fiyatlar: Record<string, Fiyat>;
   hatalar: Record<string, { ad: string; ders: string }>;
   baslangicPara: number;
+  /** İçinde sayfa sırası yazmayan en eski kayıtların sırası. */
+  ilkDuzen?: Duzen;
 }
 
 export interface Kayit { gun: number; bolum: string; ad: string; tutar: number }
@@ -147,6 +155,8 @@ export interface Durum {
   baslananBolum?: number;
   /** Başka bölümden başlarken saklanan ilk oyun. */
   ilkOyun: Durum | null;
+  /** Oyunun oynandığı sürümdeki sayfa sırası; bolum ve adim sayıları buna göredir. */
+  duzen?: Duzen;
   bitti: boolean;
 }
 

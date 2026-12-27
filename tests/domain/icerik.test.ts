@@ -109,7 +109,39 @@ describe('sürecin sırası doğru', () => {
     ['sap-kuruma', 'parke-nem', 'parke şap kuruduktan sonra'],
     ['banyo-yalitim', 'parke-nem', 'ıslak işler parkeden önce'],
     ['iskan-sirasi', 'tapu', 'tapuda cins değişikliği iskândan sonra'],
+    ['metrekare-tuzagi', 'kalip-teklif', 'ölçü farkı ilk büyük tekliften önce öğrenilir'],
+    ['su-katma', 'soguk-derz', 'mikser gecikmesi döküm sürerken olur'],
+    ['soguk-derz', 'temel-kur', 'sulama döküm bitince başlar'],
+    ['temel-kur', 'yan-dolgu', 'temelin yanı beton sertleşince dolar'],
+    ['merdiven-kalibi', 'kat-denetim', 'basamak ölçüsü denetimden ve betondan önce'],
+    ['balkon', 'balkon-demiri', 'balkonun demiri kalıptan sonra'],
+    ['balkon-demiri', 'kalip-sokum', 'demir betondan ve sökümden önce düzelir'],
+    ['kaba-tur', 'duvar-usta', 'beton kusurları duvar örülmeden temizlenir'],
+    ['cati-teklif-oku', 'cati-teklif', 'teklif okunmadan usta seçilmez'],
+    ['priz-turu', 'elektrik-kontrol', 'priz yerleri borular döşenmeden belli olur'],
+    ['kapama-sirasi', 'denizlik', 'denizlik pencereyle birlikte'],
+    ['denizlik', 'mantolama', 'denizlik ölçüsü mantolamadan önce düşünülür'],
+    ['siva-teklif', 'beton-astar', 'sıvacı bulununca astar konuşulur'],
+    ['isitma-borusu', 'sap-dok', 'ısıtma borusu şaptan önce'],
+    ['dubel', 'cephe-kontrol', 'cephe, dübelden sonra ve iskele inmeden gezilir'],
+    ['parke-nem', 'parke-silte', 'şilte kuru şapa serilir'],
+    ['parke-silte', 'parke', 'şilte parkeden önce'],
+    ['parke', 'rotus', 'rötuş her şey takılınca'],
+    ['rogar', 'iskan-sirasi', 'kanal bağlantısı iskândan önce'],
   ])('%s, %s adımından önce (%s)', (once, sonra) => expect(yer(once)).toBeLessThan(yer(sonra)));
+});
+
+describe('forumlardan öğrenilenler', () => {
+  const hikayeler = adimlar.flatMap((a) => (a.hikaye ? [{ id: a.id, ...a.hikaye }] : []));
+  test('gerçek hikâyelerin hepsinin kaynağı yazar ve kaynak, okunan sitelerden biridir', () => {
+    expect(hikayeler.length).toBeGreaterThanOrEqual(15);
+    for (const h of hikayeler) {
+      expect(h.metin.length, h.id).toBeGreaterThan(60);
+      expect(h.metin.length, h.id).toBeLessThan(260);
+      expect(h.kaynak, h.id).toMatch(/^(Ekşi Şeyler|agaclar\.net|Donanım Haber)/);
+    }
+  });
+  test('aynı hikâye iki kez anlatılmaz', () => expect(new Set(hikayeler.map((h) => h.metin)).size).toBe(hikayeler.length));
 });
 
 describe('baştan sona', () => {

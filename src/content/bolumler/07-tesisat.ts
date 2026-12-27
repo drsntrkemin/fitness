@@ -46,6 +46,22 @@ export const tesisat: Bolum = {
       ders: 'Kolon, kiriş ve perde beton taşıyıcıdır. Delmek, kanal açmak, demirini kesmek yasaktır. Zorunlu bir geçiş varsa yeri projede baştan ayrılır.',
     },
     {
+      tur: 'isaretle', id: 'priz-turu', baslik: 'Eşyalarınla birlikte gez', usta: 'elektrikci', terimler: ['vavien'],
+      durumMetni: 'Onur, priz ve anahtar yerlerini duvara tebeşirle çizdi: “Duvarı açmadan bir gez abi. Burası yatak, burası buzdolabı diye düşün. Neyi değiştireyim?”',
+      soru: 'Duvar açılmadan düzeltilmesi gerekenleri işaretle.',
+      maddeler: [
+        { id: 'merdiven', metin: 'Merdiven lambasının anahtarı yalnız alt katta', isaretlenmeli: true, aciklama: 'Yukarı çıkınca söndüremezsin. Alttan ve üstten çalışan anahtarın kablosu şimdi çekilir.', kacirma: { hata: 'prizPlani', ek: { ad: 'Sonradan açılan anahtar hattı', tutar: 7_000 } } },
+        { id: 'camasir', metin: 'Merdiven altına çamaşır makinesinin suyu çizilmiş, prizi yok', isaretlenmeli: true, aciklama: 'Su geldi, makine çalışmayacak. En çok unutulan prizlerden biri.', kacirma: { hata: 'prizPlani', ek: { ad: 'Sonradan açılan priz hattı', tutar: 7_000 } } },
+        { id: 'tezgah', metin: 'Mutfak tezgâhının üstünde bir tane priz var', isaretlenmeli: true, aciklama: 'Çaydanlık, tost makinesi, mikser… Uzatma kablosu mutfakta tehlikelidir.', kacirma: { hata: 'prizPlani', ek: { ad: 'Tezgâh üstüne ek priz', tutar: 7_000 } } },
+        { id: 'anahat', metin: 'Evin ana kablosu projedekinden ince yazılmış: “Bu da yeter”', isaretlenmeli: true, aciklama: 'Bütün evin yükü o kablodan geçer, ince kablo ısınır. Kalınlığını usta değil elektrik projesi belirler.', kacirma: { bayrak: 'elektrik-hata', hata: 'elektrik' } },
+        { id: 'yatak', metin: 'Yatağın iki yanında priz ve lamba anahtarı var', isaretlenmeli: false, aciklama: 'Tam yerinde.' },
+        { id: 'balkon', metin: 'Dış kapının yanına ve balkona lamba hattı çizilmiş', isaretlenmeli: false, aciklama: 'İyi düşünülmüş. Sonradan cepheyi kırmazsın.' },
+      ],
+      ders: 'Tebeşiri silmek bedava, boyalı duvarı açmak pahalı. Eşyalarını planın üstüne yerleştir, odaları tek tek gez: nerede şarj edeceksin, nerede süpüreceksin, lambayı nereden söndüreceksin? Kararsız kaldığın yere boş boru bıraktır.',
+      hikaye: { metin: 'Bir ev sahibi merdiven basamaklarının yanına ışık koydurmayı unutmuş, çok pişman. Sonradan isteyince usta duvarı kırıyor, ama sıvayı ve boyayı da yeniden yaptırmak gerekiyor.', kaynak: 'Ekşi Şeyler, bir ev yapım günlüğü' },
+      etki: { ek: { ad: 'Fazladan priz ve anahtarlar', tutar: 8_000 }, gun: 1 },
+    },
+    {
       tur: 'isaretle', id: 'elektrik-kontrol', baslik: 'Onur’un tesisatı', usta: 'elektrikci', terimler: ['kacak-akim', 'sigorta-panosu'],
       durumMetni: 'Onur boruları, kabloları ve panoyu yerleştirdi: “Sıvacı gelmeden bir bak abi, unuttuğum varsa söyle.”',
       soru: 'Hangileri düzeltilmeli?',

@@ -9,8 +9,32 @@ export const iskan: Bolum = {
       metin: [
         'Evin pis suyu kanala, temiz suyu şebekeye bağlanacak. Bahçedeki borular donma derinliğinin altından gider, yoksa ocak ayında musluktan su akmaz.',
         'Bahçe duvarı, yürüme yolu ve evin çevresindeki eğim de şimdi yapılır. Yağmur suyu evden uzağa akmalı.',
+        'Toprağa gömülen her borunun ve kablonun yerini duvardan metreyle ölçüp bir kâğıda çiz, fotoğrafını çek. Üstü kapanınca kimse hatırlamaz.',
       ],
+      hikaye: { metin: 'Bir ev sahibi tek bir kabloyu bulmak için bütün bahçeyi kazdırmış. O günden beri herkese, eve giren çıkan her hattın çizimini saklamasını söylüyor.', kaynak: 'Ekşi Şeyler, müstakil ev tavsiyeleri' },
       etki: { kalemler: [{ fiyat: 'altyapi', miktar: 1 }, { fiyat: 'bahce', miktar: 1 }], gun: 7 },
+    },
+    {
+      tur: 'konusma', id: 'rogar', baslik: '“Rögar dahil değildi”', usta: 'tesisatci', terimler: ['rogar', 'cek-valf'],
+      ilk: 'a',
+      dugumler: {
+        a: {
+          soz: '“Boruları bahçeye kadar çıkardım abi. Rögar fiyata dahil değildi, onu ayrı yazarım.”',
+          secenekler: [
+            { id: 'proje', metin: 'Fiyatı su projesine bakıp vermiştin, rögar o çizimde var.', cevap: '“…Varmış, doğru. Ben evin içini saydıydım. Tamam, yapıyorum.”', kalite: 'iyi', etki: { guven: 1 }, sonraki: 'b' },
+            { id: 'ode', metin: 'İş durmasın, onu da öderim.', cevap: '“Sağ ol abi.” Projede yazan işe ikinci kez para verdin.', kalite: 'idare', etki: { ek: { ad: 'Rögar için ikinci ödeme', tutar: 12_000 } }, sonraki: 'b' },
+          ],
+        },
+        b: {
+          soz: '“Çıkışa çek valf de koyayım mı? Yağmurda kanal dolunca pis su eve geri gelmesin diye. İstemezsen şart değil.”',
+          secenekler: [
+            { id: 'koy', metin: 'Koy. Kapağı da kolay açılsın, arada temizletirim.', cevap: '“İyi edersin. Koku ve böcek de azalır.”', kalite: 'iyi', etki: { ek: { ad: 'Çek valf', tutar: 4_500 } } },
+            { id: 'yok', metin: 'Şart değilse kalsın.', cevap: '“Peki.” İlk sağanakta kanal doldu, zemin kattaki tuvaletten geri geldi.', kalite: 'kotu', etki: { ek: { ad: 'Kanal taşması temizliği', tutar: 24_000 }, gun: 3, hata: 'cekValf' } },
+          ],
+        },
+      },
+      ders: 'Rögar, boruların buluştuğu kapaklı çukurdur; tıkanıklık oradan açılır. Çek valf suyu tek yöne bırakır, kanal dolunca pis su eve dönmez. Evlerde her yerde zorunlu değildir. Gideri yol seviyesine yakın ya da ondan aşağıda olan evde çok işe yarar, ESKİ’ye sor.',
+      hikaye: { metin: 'Bir ev sahibi, su projesini verip fiyat almış. İş ilerleyince usta rögar bağlantısının fiyatta olmadığını söylemiş. Ev sahibi hâlâ kızgın: su bahçeye mi dökülecekti?', kaynak: 'Ekşi Şeyler, bir ev yapım günlüğü' },
     },
     {
       tur: 'isaretle', id: 'son-denetim', baslik: 'Son tur', usta: 'denetci',
@@ -21,7 +45,7 @@ export const iskan: Bolum = {
         { id: 'pencere', metin: 'Bir yatak odasında projede olan pencere kapatılmış', isaretlenmeli: true, aciklama: 'Projeye aykırı. Ya açılır ya tadilat projesi yapılır.', kacirma: { hata: 'denetimKacti', ek: { ad: 'Kapatılan pencereyi açma', tutar: 18_000 }, gun: 5 } },
         { id: 'gaz', metin: 'Gaz tesisatının dağıtım şirketi onayı eksik', isaretlenmeli: true, aciklama: 'Onaysız tesisata gaz verilmez.', kacirma: { hata: 'denetimKacti', gun: 5 } },
         { id: 'renk', metin: 'Salonun rengi, mimarın çizdiği görselden farklı', isaretlenmeli: false, aciklama: 'İç duvar rengi ruhsatı ilgilendirmez.' },
-        { id: 'agac', metin: 'Bahçeye iki kiraz ağacı dikilmiş', isaretlenmeli: false, aciklama: 'Güzel olmuş.' },
+        { id: 'agac', metin: 'Bahçeye iki kiraz ağacı dikilmiş', isaretlenmeli: false, aciklama: 'Güzel olmuş. Kökü temele ve borulara ulaşmasın diye evden birkaç metre uzağa dikilir.' },
       ],
       ders: 'Yapı, ruhsat projesine uygunsa iskân alır. Denetçiyle bitiş turu, belediye gelmeden eksikleri ucuza kapatır.',
       dayanak: 'İmar Kanunu madde 30.',
@@ -68,9 +92,11 @@ export const iskan: Bolum = {
       metin: [
         'Kapıyı kendi anahtarınla açtın. Hatice Teyze elinde bir tepsi börekle geldi: “Gürültünüzü çektim ama ev güzel oldu evladım.”',
         'Ustalarla iş bitse de sorumluluk bitmez. Türk Borçlar Kanunu’na göre binadaki gizli kusurlardan ustanın sorumluluğu beş yıl, ağır kusurunda yirmi yıl sürer. Sözleşmeni, faturalarını ve boru fotoğraflarını sakla.',
+        'Yeni evin betonu, sıvası ve şapı ilk kışlarda su bırakmayı sürdürür: camlar terler, köşeler nemlenir. Her gün kısa kısa havalandır, dolapları dış duvara yapıştırma. Leke aynı yerde büyüyorsa bekleme, baktır.',
         'İlk kış bir deftere yaz: hangi duvar soğuk, nerede ses var, nerede leke. İlkbaharda ustaları bir kez daha çağırırsın.',
       ],
       dayanak: 'Türk Borçlar Kanunu madde 478.',
+      hikaye: { metin: 'Yeni evinin duvarı nemlenen çok kişi foruma yazmış. Daha önce ev yaptıranların cevabı aynı: önce bina kuruyacak, buna iki kış ver.', kaynak: 'Donanım Haber forumu' },
       etki: { gun: 1 },
     },
   ],

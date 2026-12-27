@@ -13,6 +13,7 @@ import { iskan } from './bolumler/11-iskan';
 import { BASLANGIC_PARASI } from './ev';
 import { FIYATLAR } from './fiyatlar';
 import { HATALAR } from './hatalar';
+import { ILK_DUZEN } from './ilkDuzen';
 import { OLAYLAR } from './olaylar';
 
 export const oyun: Oyun = {
@@ -21,4 +22,5 @@ export const oyun: Oyun = {
   fiyatlar: FIYATLAR,
   hatalar: HATALAR,
   baslangicPara: BASLANGIC_PARASI,
+  ilkDuzen: ILK_DUZEN,
 };

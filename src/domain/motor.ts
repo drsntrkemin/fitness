@@ -1,5 +1,5 @@
 import { donMevsimi } from './takvim';
-import type { Adim, Durum, Etki, Eylem, GecmisSayfa, Kalem, Odeme, Oyun, Sonuc, TeklifAdimi } from './types';
+import type { Adim, Durum, Duzen, Etki, Eylem, GecmisSayfa, Kalem, Odeme, Oyun, Sonuc, TeklifAdimi } from './types';
 
 const BASLANGIC_GUVENI = 50;
 /** Bunun altında ustalar “zor adam” diye pahalı teklif verir. */
@@ -11,11 +11,14 @@ const KACIS_GUNU = 15;
 const EKSIK_ZAMMI = 1.15;
 const EKSIK_GUNU = 2;
 
+export const duzen = (oyun: Oyun): Duzen => oyun.bolumler.map((b) => b.adimlar.map((a) => a.id));
+
 export function baslangic(oyun: Oyun): Durum {
   const d: Durum = {
     surum: 1, para: oyun.baslangicPara, gun: 0, guven: BASLANGIC_GUVENI, bolum: 0, adim: 0, dugum: null,
     adimBitti: false, sonuc: null, mesajlar: [], giris: { para: oyun.baslangicPara, gun: 0 }, gecmis: [], denenen: [], denemeSayisi: 0, kayitlar: [], bayraklar: [], hatalar: [],
     dogrular: 0, kararlar: 0, terimler: [], olayKuyrugu: [], ustaAdlari: {}, fiyatDegisiklikleri: {}, bolumBasi: null, ilkOyun: null, bitti: false,
+    duzen: duzen(oyun),
   };
   return bolumeGir(oyun, d, 0);
 }

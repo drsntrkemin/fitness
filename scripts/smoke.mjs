@@ -101,6 +101,7 @@ const geriBak = async (ad) => {
   check(await page.getByText('Kaydedildi.').waitFor().then(() => true, () => false), `${ad}: Kaydet demedi`);
   await resim(`kaydet-${ad}`);
 };
+const HIKAYELI = ['metrekare-tuzagi', 'balkon-demiri', 'cati-teklif-oku', 'denizlik', 'rogar'];
 const GERIDEN = ['temel-denetim', 'demir-fiyat', 'mantolama'];
 let olaySayisi = 0;
 const cekildi = new Set();
@@ -114,9 +115,13 @@ for (let i = 0; i < 700; i++) {
   await denetle(a.id);
   if (TARZ === 'iyi' && YAKINDAN.includes(a.id) && !d.adimBitti && !cekildi.has(`3b${a.id}`)) { cekildi.add(`3b${a.id}`); await yakindan(a.id); }
   if (GERIDEN.includes(a.id) && !d.adimBitti && !cekildi.has(`geri${a.id}`)) { cekildi.add(`geri${a.id}`); await geriBak(a.id); }
-  if (a.tur === 'bilgi' || d.adimBitti) { if (d.adimBitti) await birKez(`${a.tur}-sonuc`); await dokun('Devam'); continue; }
+  if (a.tur === 'bilgi' || d.adimBitti) {
+    if (d.adimBitti) await birKez(`${a.tur}-sonuc`);
+    check((await page.locator('.hikaye').count()) === (a.hikaye ? 1 : 0), `${a.id}: gerçek hikâye kutusu yanlış`);
+    if (HIKAYELI.includes(a.id)) await birKez(`${a.id}-sonuc`);
+    await dokun('Devam'); continue; }
   if (d.denemeSayisi === 0) await birKez(a.tur);
-  if (['tesisatci-cagir', 'kolon-etriye', 'iskan-sirasi'].includes(a.id)) await birKez(a.id);
+  if (['tesisatci-cagir', 'kolon-etriye', 'iskan-sirasi', ...HIKAYELI].includes(a.id)) await birKez(a.id);
   switch (a.tur) {
     case 'cagir': {
       const kalan = a.secenekler.filter((s) => !d.denenen.includes(s.usta));

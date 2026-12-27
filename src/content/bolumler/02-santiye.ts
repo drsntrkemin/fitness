@@ -46,6 +46,7 @@ export const santiye: Bolum = {
       ],
       ders: 'Şantiye düzeni para kazandırır: malzeme çalınmaz, iş kazası azalır, denetçi güvenir.',
       dayanak: 'İmar Kanunu madde 29: ruhsat ve ekleri yapı yerinde bulundurulur.',
+      hikaye: { metin: 'Boş bir mahallede ev yaptıran biri bekçi tutmamayı göze almış ve şansı yaver gitmiş. Yine de uyarıyor: açıkta duran demirle birlikte moralin ve hevesin de çalınabilir.', kaynak: 'Ekşi Şeyler, bir ev yapım günlüğü' },
       etki: { kalemler: [{ fiyat: 'santiyeKurulum', miktar: 1 }, { fiyat: 'santiyeElektrik', miktar: 1 }, { fiyat: 'isGuvenligi', miktar: 1 }, { fiyat: 'insaatSigortasi', miktar: 1 }], gun: 4 },
     },
     {
@@ -57,6 +58,31 @@ export const santiye: Bolum = {
         'Mesleki yeterlilik belgesini iste. Kalıpçı, demirci, duvarcı, sıvacı ve boyacı belgesiz çalıştırılamaz, ceza çalıştırana yazılır.',
       ],
       onemli: 'Ev yaptıranların en çok anlattığı hikâye aynı: “Parayı peşin verdim, usta başka işe gitti.”',
+    },
+    {
+      tur: 'konusma', id: 'metrekare-tuzagi', baslik: 'Hangisi ucuz?', usta: 'sef', terimler: ['goturu'],
+      durumMetni: 'Murat Bey iki kalıpçının kâğıdını yan yana koydu.',
+      ilk: 'a',
+      dugumler: {
+        a: {
+          soz: '“Birincisi metrekaresine 2.200 lira yazmış, ikincisi 1.500. İkisi de aynı ev için. Hangisini arayayım?”',
+          secenekler: [
+            { id: 'ucuz', metin: 'Belli, 1.500 diyeni ara.', cevap: '“Aradım. ‘400 metrekare ölçtüm, 600.000 lira’ dedi. Öteki 220 metrekareden 484.000 istiyormuş.”', kalite: 'kotu', etki: { hata: 'birimFiyat' } },
+            { id: 'olcu', metin: 'Kaç metrekare ölçmüşler, ona bakalım.', cevap: '“Güzel soru. Birincisi evin alanını yazmış, 220. İkincisi betona değen bütün kalıbı ölçmüş, 400.”', kalite: 'iyi', sonraki: 'b' },
+            { id: 'orta', metin: 'İkisinin ortasını teklif edelim.', cevap: '“Neyin ortasını? Biri elma satıyor, öteki armut. Ölçüleri de farklı: 220 ve 400 metrekare.”', kalite: 'idare', sonraki: 'b' },
+          ],
+        },
+        b: {
+          soz: '“Yani biri 2.200 çarpı 220, öteki 1.500 çarpı 400. Anlaşırsak sözleşmeye ne yazalım?”',
+          secenekler: [
+            { id: 'toplam', metin: 'Birincisi 484.000, ikincisi 600.000 eder. “Projedeki bütün kalıp, şu paraya” diye toplamı yazalım.', cevap: '“Oldu. Buna götürü fiyat denir. Sonradan metre çekip para isteyen çıkmaz.”', kalite: 'iyi' },
+            { id: 'birim', metin: 'Metrekare fiyatını yazalım yeter, iş bitince ölçeriz.', cevap: '“Metreyi kim tutacak? Usta tutarsa ev her ölçüşte biraz büyür.”', kalite: 'kotu', etki: { hata: 'birimFiyat' } },
+          ],
+        },
+      },
+      ders: 'Ustalar aynı işi farklı ölçer. Kimi evin alanını, kimi beton dökülen yeri, kimi kalıbın bütün yüzünü sayar. Metrekare fiyatına değil toplama bak. Sözleşmeye hem ölçüyü hem toplam tutarı yaz.',
+      dayanak: 'Resmî birim fiyat tarifi kalıbı, betona değen yüzünden ölçer. Piyasada evin alanı üzerinden konuşan da çoktur.',
+      hikaye: { metin: '2022’de villasını yaptıran biri sıva için iki ustaya ölçü aldırmış. Biri 30 liradan 1.050 metrekare, öteki 18 liradan 2.500 metrekare hesaplamış. Ucuz görünen teklif 13.500 lira daha pahalıymış.', kaynak: 'Ekşi Şeyler, 2022 villa maliyeti yazısı' },
     },
     {
       tur: 'konusma', id: 'sozlesme', baslik: '“Söz namustur”', usta: 'kalipci', terimler: ['sozlesme'],

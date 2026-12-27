@@ -6,7 +6,7 @@ import { birimFiyat, suankiAdim, teklifTutari } from '../domain/motor';
 import type {
   BilgiAdimi, CagirAdimi, Durum, Eylem, IsaretleAdimi, KonusmaAdimi, Odeme, Oyun, SiparisAdimi, SiralaAdimi, TeklifAdimi,
 } from '../domain/types';
-import { Ders, Fark, SonucKutusu, Terimler, ustaAdi, Yuz } from './parcalar';
+import { Ders, Fark, HikayeKutusu, SonucKutusu, Terimler, ustaAdi, Yuz } from './parcalar';
 
 interface P<A> { oyun: Oyun; d: Durum; adim: A; yap: (e: Eylem) => void }
 
@@ -27,6 +27,7 @@ export function AdimKarti({ oyun, d, yap, eski = false }: Omit<P<never>, 'adim'>
         {adim.tur === 'siparis' && <Siparis oyun={oyun} d={d} adim={adim} yap={yap} />}
         {adim.tur === 'sirala' && <Sirala oyun={oyun} d={d} adim={adim} yap={yap} />}
         {adim.tur === 'isaretle' && <Isaretle oyun={oyun} d={d} adim={adim} yap={yap} />}
+        {adim.hikaye && (adim.tur === 'bilgi' || d.adimBitti) && <HikayeKutusu hikaye={adim.hikaye} />}
         {d.adimBitti && d.sonuc?.cevap && <p className="cevabin">Cevabın: <b>{d.sonuc.cevap}</b></p>}
         <Fark para={d.giris.para - d.para} gun={d.gun - d.giris.gun} />
         {!eski && adim.tur !== 'bilgi' && adim.tur !== 'konusma' && !d.adimBitti && (

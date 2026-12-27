@@ -62,6 +62,30 @@ export const karkas: Bolum = {
       ders: 'Tavandaki lambaların boruları ve kutuları (buat) beton dökülmeden yerleştirilir. Unutulursa döşeme betonu kırılmaz, asma tavan yapmak zorunda kalırsın. Tesisatçı da pis su borularının döşemeden geçeceği yerleri ayırtır.',
     },
     {
+      tur: 'konusma', id: 'merdiven-kalibi', baslik: 'Parmak ucuyla merdiven', usta: 'kalipci', terimler: ['riht'],
+      ilk: 'a',
+      dugumler: {
+        a: {
+          soz: '“Merdivenin kalıbını çaktım abi. Yer darmış, basamakları biraz dik tuttum: 20 santim yükseklik, 22 santim derinlik. Çıkılır yani.”',
+          secenekler: [
+            { id: 'olsun', metin: 'Çıkılıyorsa sorun yok.', cevap: '“Dizler sağlam olsun yeter.” Beton döküldü, merdiven öyle kaldı.', kalite: 'kotu', etki: { bayrak: 'dik-merdiven', hata: 'dikMerdiven' } },
+            { id: 'olc', metin: 'Buna parmak ucumla mı basacağım? Projede 16’ya 29 yazıyor.', cevap: '“Ayağımı koydum, topuğum dışarıda kaldı. Haklısın. Söküp projeye göre çakıyorum.”', kalite: 'iyi', etki: { gun: 1, guven: 1 } },
+            { id: 'kac', metin: 'Kaç santim olması gerekiyor?', cevap: '“Şef bilir. Ben göz kararı yaptım.”', kalite: 'idare', sonraki: 'b' },
+          ],
+        },
+        b: {
+          soz: '“Murat Bey hesap söyledi: iki yükseklik bir derinlik toplanınca 60 ile 64 arası çıkacakmış. Benimki 62 çıkıyor. Demek ki tamam?”',
+          secenekler: [
+            { id: 'sinir', metin: 'Toplam tutuyor ama yükseklik en fazla 16, derinlik en az 27 olacak. 16’ya 29 da 61 eder, onu yap.', cevap: '“Vay, hesabın yarısını söylemişler bana. Söküyorum.”', kalite: 'iyi', etki: { gun: 1 } },
+            { id: 'tamam', metin: '62 aradaysa tamamdır.', cevap: '“Ben de onu diyorum.”', kalite: 'kotu', etki: { bayrak: 'dik-merdiven', hata: 'dikMerdiven' } },
+          ],
+        },
+      },
+      ders: 'Asansörsüz binada basamak en fazla 16 santim yüksek, en az 27 santim derin olur. İki yükseklik bir derinlik toplanınca 60–64 çıkar. Basamakların hepsi eşit olmalı: şapın ve merdiven kaplamasının kalınlığını kalıpçıya baştan söyle, yoksa ilk ve son basamak farklı kalır, ayak orada takılır.',
+      dayanak: 'Planlı Alanlar İmar Yönetmeliği madde 31.',
+      hikaye: { metin: 'Bir ev sahibi, ayağın ancak ucu sığan merdiven kalıbını söktürüp yeniden çaktırmış. Çoğu zaman usta gidince arkasından işini düzelttiğini anlatıyor.', kaynak: 'agaclar.net forumu' },
+    },
+    {
       tur: 'isaretle', id: 'kat-denetim', baslik: 'Kat betonundan önce kontrol', usta: 'denetci', terimler: ['dikme'],
       durumMetni: 'Nermin Hanım merdivenden çıktı: “Bu katı da sen denetle, ben arkandan geliyorum.”',
       soru: 'Hatalı olanları işaretle.',
@@ -129,6 +153,30 @@ export const karkas: Bolum = {
       dayanak: 'İmar Kanunu madde 30 ve 32.',
     },
     {
+      tur: 'konusma', id: 'balkon-demiri', baslik: 'Basılan demir', usta: 'demirci', terimler: ['sehpa'],
+      durumMetni: 'Balkonun demiri iki sıra bağlandı. Pompacı hortumu çekerken iki kişi demirin üstünden yürüdü.',
+      ilk: 'a',
+      dugumler: {
+        a: {
+          soz: '“Üst demir biraz aşağı indi abi, alttakine değiyor. Beton zaten hepsini örtecek. Pompayı durdurmayalım.”',
+          secenekler: [
+            { id: 'devam', metin: 'Örtüyorsa sorun yok, devam.', cevap: '“Dök dök!” Balkonun asıl demiri, olması gereken yerin altında kaldı.', kalite: 'kotu', etki: { bayrak: 'balkon-catlak', hata: 'balkonDemiri' } },
+            { id: 'kaldir', metin: 'Dur. Balkonu üstteki demir tutuyor. Kaldırın, altına sehpa koyun, basmak için de kalas atın.', cevap: '“Doğru ya, çıkma bu. Oğlum sehpaları getir!”', kalite: 'iyi', etki: { guven: 2 } },
+            { id: 'fark', metin: 'Altta olsa ne fark eder?', cevap: '“Valla mühendis üstte istiyor da… nedenini hiç sormadım.”', kalite: 'idare', sonraki: 'b' },
+          ],
+        },
+        b: {
+          soz: '“Nermin Hanım telefonda, sana soruyor: ‘Bir cetveli masanın kenarından dışarı uzatıp ucuna bastırın. Hangi yüzü gerilir?’”',
+          secenekler: [
+            { id: 'ust', metin: 'Üst yüzü gerilir. Demek demir orada olacak, kaldırıyoruz.', cevap: '“Otuz yıldır demir bağlarım, böyle anlatan olmadı.”', kalite: 'iyi' },
+            { id: 'alt', metin: 'Alt yüzü herhâlde. Böyle kalsın.', cevap: '“Peki abi, döküyoruz.”', kalite: 'kotu', etki: { bayrak: 'balkon-catlak', hata: 'balkonDemiri' } },
+          ],
+        },
+      },
+      ders: 'Balkon, duvardan dışarı uzanan bir raf gibidir. Yük binince üst yüzü gerilir, onu üstteki demir tutar. O demir basılıp aşağı inerse balkon kökünden çatlar. Temelde ve döşemede de iki sıra demirin arasına sehpa denen ayaklar konur, demirin üstünde kalasla yürünür.',
+      dayanak: 'TS 500 madde 4.3: üst demirin aşağı basılması önlenir.',
+    },
+    {
       tur: 'konusma', id: 'kalip-sokum', baslik: 'Kalıp ne zaman sökülür?', usta: 'kalipci', terimler: ['kalip-sokumu'],
       ilk: 'a',
       dugumler: {
@@ -159,6 +207,22 @@ export const karkas: Bolum = {
       ],
       onemli: 'İskelet bitince evin en önemli işi bitti. Halk arasında “karkas çıktı” denir.',
       etki: { kalemler: [{ fiyat: 'betonC30', miktar: 29 }, { fiyat: 'pompa', miktar: 1 }], gun: 20 },
+    },
+    {
+      tur: 'isaretle', id: 'kaba-tur', baslik: 'Kalıpçı parasını istiyor', usta: 'sef',
+      durumMetni: 'Kalıplar söküldü, kalıpçı öbür şantiyeye gitmek için acele ediyor. Murat Bey eline tebeşir verdi: “Duvar örülmeden evi gezelim. Kusuru işaretle, adam buradayken düzeltsin.”',
+      soru: 'Kalıpçı gitmeden neleri düzelttirirsin?',
+      maddeler: [
+        { id: 'fazlalik', metin: 'Kolonla kirişin birleştiği yerde iki parmak beton taşmış', isaretlenmeli: true, aciklama: 'Kalıbın arasından sızmış. Kalıpçı şimdi kırar. Sonraya kalırsa sıvacı ayrı para ister.', kacirma: { hata: 'kabaTeslim', ek: { ad: 'Beton fazlalığını kırdırma', tutar: 9_000 }, gun: 1 } },
+        { id: 'tahta', metin: 'Tavan köşesinde kalıp tahtası betona yapışıp kalmış', isaretlenmeli: true, aciklama: 'Sökülür. Tahtanın üstüne atılan sıva tutunmaz, bir gün düşer.', kacirma: { hata: 'kabaTeslim', ek: { ad: 'Kalıp artığı temizliği', tutar: 5_000 } } },
+        { id: 'harc', metin: 'Bir kolon dibine aceleyle harç sürülmüş, “sıvada kapanır” diyor', isaretlenmeli: true, aciklama: 'Kapatılan yer, saklanan yerdir. Açtır. Altında boşluk varsa nasıl onarılacağını denetçi söyler.', kacirma: { bayrak: 'petek', hata: 'kabaTeslim' } },
+        { id: 'iz', metin: 'Betonun yüzünde kalıbın izleri var', isaretlenmeli: false, aciklama: 'Zararsız. Sıva pürüzlü yüze daha iyi tutunur.' },
+        { id: 'renk', metin: 'Betonun rengi yer yer açık, yer yer koyu', isaretlenmeli: false, aciklama: 'Çoğu zaman kuruma farkıdır, kusur sayılmaz.' },
+        { id: 'dikme', metin: 'Üst döşemenin altında birkaç dikme duruyor', isaretlenmeli: false, aciklama: 'Doğru. Denetçi izin vermeden alınmaz.' },
+      ],
+      ders: 'Kalıpçının son parasını bu turdan sonra öde. O gitmeden düzelttirdiğin kusur bedavadır. Gittikten sonra duvarcı, sıvacı ve fayansçı aynı kusur için ayrı ayrı para ister.',
+      hikaye: { metin: 'Evini kendi yaptıran biri uyarıyor: kolonla kirişin birleştiği yerde bir iki parmak beton kalıyor, kalıpçı parasını alıp gidince onunla ev sahibi uğraşıyor.', kaynak: 'Ekşi Şeyler, bir ev yapım günlüğü' },
+      etki: { gun: 1 },
     },
   ],
 };

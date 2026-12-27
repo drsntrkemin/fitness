@@ -8,6 +8,7 @@ export function Defter({ oyun, d }: { oyun: Oyun; d: Durum }) {
   const liste = d.terimler.map((id) => TERIMLER[id]).filter(Boolean)
     .filter((t) => kucuk(t.ad + t.anlam).includes(kucuk(ara.trim())))
     .sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
+  const hikayeler = d.gecmis.flatMap((g) => (g.olay ? [] : oyun.bolumler[g.bolum].adimlar[g.adim].hikaye ?? []));
   return (
     <section>
       <h1>Defter</h1>
@@ -15,6 +16,12 @@ export function Defter({ oyun, d }: { oyun: Oyun; d: Durum }) {
         <>
           <h2>Hatalarından çıkan dersler</h2>
           <ul className="hatalar">{d.hatalar.map((h) => <li key={h}><b>{oyun.hatalar[h].ad}</b><span>{oyun.hatalar[h].ders}</span></li>)}</ul>
+        </>
+      )}
+      {hikayeler.length > 0 && (
+        <>
+          <h2>Başkalarının başına gelenler</h2>
+          <ul className="hikayeler">{hikayeler.map((h) => <li key={h.metin}><span>{h.metin}</span><small>{h.kaynak}</small></li>)}</ul>
         </>
       )}
       <h2>Öğrendiğin kelimeler</h2>

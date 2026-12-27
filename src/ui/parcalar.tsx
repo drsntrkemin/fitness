@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from 'react';
 import { TERIMLER } from '../content/terimler';
 import { USTALAR } from '../content/ustalar';
-import type { Durum, Sonuc } from '../domain/types';
+import type { Durum, Hikaye, Sonuc } from '../domain/types';
 
 export function ustaAdi(d: Durum, id: string): string {
   return d.ustaAdlari[id] ?? USTALAR[id].ad;
@@ -53,6 +53,17 @@ export function Ders({ metin, dayanak }: { metin: string; dayanak?: string }) {
       <h3>Aklında kalsın</h3>
       <p>{metin}</p>
       {dayanak && <p className="dayanak">Dayanak: {dayanak}</p>}
+    </aside>
+  );
+}
+
+/** Ev yaptıran birinin başına gelen: cevap verildikten sonra okunur. */
+export function HikayeKutusu({ hikaye }: { hikaye: Hikaye }) {
+  return (
+    <aside className="hikaye">
+      <h3>Gerçek hikâye</h3>
+      <p>{hikaye.metin}</p>
+      <p className="dayanak">{hikaye.kaynak}</p>
     </aside>
   );
 }

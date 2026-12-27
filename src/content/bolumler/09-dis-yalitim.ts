@@ -73,5 +73,20 @@ export const disYalitim: Bolum = {
       },
       ders: 'Rüzgâr levhayı itmez, emer gibi çeker. Yapıştırıcı ve dübel birlikte tutar. Metrekareye kaç dübel gerektiğini sistemin üreticisi ve proje söyler.',
     },
+    {
+      tur: 'isaretle', id: 'cephe-kontrol', baslik: 'İskele inmeden', usta: 'sef',
+      durumMetni: 'Son kat sıvadan önce Murat Bey iskeleden cephenin fotoğraflarını çekti: “İskele sökülürse bir daha kimse oraya çıkmaz. Şimdi bakalım.”',
+      soru: 'İskele inmeden düzeltilmesi gerekenleri işaretle.',
+      maddeler: [
+        { id: 'kiris', metin: 'Balkonun altındaki kirişe levha takılmamış: “Orası beton, boş verdik”', isaretlenmeli: true, aciklama: 'Isı en çok betondan kaçar. Açık kalan yer içeride terler, sonra küflenir.', kacirma: { hata: 'cepheKontrol', ek: { ad: 'Açık kalan kirişi yalıtma', tutar: 11_000 }, gun: 1 } },
+        { id: 'aralik', metin: 'İki levhanın arası parmak kalınlığında açık kalmış, harçla doldurulmuş', isaretlenmeli: true, aciklama: 'Harç soğuğu geçirir, üstünden de çizgi çıkar. Araya ince levha parçası sıkıştırılır.', kacirma: { bayrak: 'cephe-catlak', hata: 'cepheKontrol' } },
+        { id: 'kose', metin: 'Bir pencerenin köşesinde çapraz ek file yok', isaretlenmeli: true, aciklama: 'Cephe çatlağı pencere köşesinden başlar. Çapraz file onu durdurur.', kacirma: { bayrak: 'cephe-catlak', hata: 'cepheKontrol' } },
+        { id: 'profil', metin: 'En alttaki levhalar düz bir başlangıç profiline oturuyor', isaretlenmeli: false, aciklama: 'Doğru. Hat düz gider, altından su girmez.' },
+        { id: 'sasirt', metin: 'Levhaların ek yerleri üst üste gelmiyor', isaretlenmeli: false, aciklama: 'Doğru diziliş, tuğla gibi.' },
+      ],
+      ders: 'Cephedeki kusur boyanın altında kalır, ilk kıştan sonra çizgi çizgi çıkar. İskele dururken düzeltmek ucuzdur. Sen çıkma; şefinden pencere köşelerinin, kirişlerin ve levha aralarının yakından fotoğrafını iste.',
+      dayanak: 'Yaygın uygulama; yalıtım üreticisinin kılavuzuna bakılır.',
+      hikaye: { metin: 'Yalıtımı iki tuğla sırasının arasına koymayı düşünen bir ev sahibi, kolonla kirişin açıkta kaldığını fark etmiş. Isı en çok oradan kaçtığı için evi dışarıdan sardırmaya karar vermiş.', kaynak: 'agaclar.net forumu' },
+    },
   ],
 };

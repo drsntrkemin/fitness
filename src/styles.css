@@ -139,6 +139,7 @@ main > section { padding-top: 18px; }
 .sonuc.idare, .hukum.idare { background: var(--idare-z); border-color: var(--idare); }
 .sonuc.kotu, .hukum.kotu { background: var(--kotu-z); border-color: var(--kotu); }
 .ders { margin-top: 16px; padding-top: 12px; border-top: 1.5px dashed var(--ince); } .ders p { margin-top: 4px; }
+.hikaye { margin-top: 16px; padding: 12px 14px; background: var(--zemin); border-radius: 4px; } .hikaye p { margin-top: 4px; }
 .fark { display: flex; gap: 8px; flex-wrap: wrap; font-weight: 600; font-variant-numeric: tabular-nums; }
 .fark span { border: 1.5px solid var(--ince); padding: 2px 9px; border-radius: 4px; }
 .terimler { margin-top: 18px; font-size: 15px; } .terimler p { margin: 0; color: var(--soluk); } .terimler .anlam { margin-top: 8px; color: var(--yazi); font-size: 16px; }
@@ -199,6 +200,7 @@ progress { width: 100%; height: 8px; margin-top: 8px; accent-color: var(--vurgu)
 
 .sozluk { margin: 10px 0 0; } .sozluk div { padding: 10px 0; border-top: 1px solid var(--ince); } .sozluk dt { font-weight: 600; } .sozluk dd { margin: 0; }
 .hatalar li { padding: 10px 0 10px 14px; border-left: 4px solid var(--kotu); margin-top: 10px; } .hatalar b, .hatalar span { display: block; line-height: 1.4; }
+.hikayeler li { padding: 10px 0; border-top: 1px solid var(--ince); } .hikayeler li:first-child { margin-top: 10px; } .hikayeler small { display: block; }
 .bos { color: var(--soluk); padding: 18px 0; }
 
 .alt { position: fixed; inset: auto 0 0; z-index: 3; display: flex; justify-content: center; background: var(--kart); border-top: 1.5px solid var(--cizgi); padding-bottom: env(safe-area-inset-bottom); }

@@ -131,6 +131,7 @@ export const temel: Bolum = {
       dogruEtki: { kalemler: [{ fiyat: 'topraklama', miktar: 1 }], gun: 1 },
       ders: 'Topraklama, kaçak elektriği insana değil toprağa gönderir. Şerit, temelin içine beton dökülmeden konur ve tutanağı tutulur. Su tesisatçısı da pis su borusunun temelden geçeceği yeri aynı gün hazırlar.',
       dayanak: 'Yapı Denetimi Uygulama Yönetmeliği (2008): temel topraklaması kontrol tutanağı.',
+      hikaye: { metin: 'Evini 2022’de yaptıran biri, temelden önce elektrikçi ve sucu gerektiğini bilmiyormuş. Bir gün kala kimi bulduysa onunla anlaşmış, başka fiyat bile soramamış.', kaynak: 'Ekşi Şeyler, 2022 villa maliyeti yazısı' },
     },
     {
       tur: 'isaretle', id: 'temel-denetim', baslik: 'Denetçiyle temel turu', usta: 'denetci', terimler: ['filiz', 'kontrol-tutanagi'],
@@ -206,6 +207,30 @@ export const temel: Bolum = {
       ders: 'Fazla su betonda boşluk bırakır ve dayanımı düşürür. Kıvam, döküm yerinde ölçülür. Numuneyi usta değil, laboratuvar görevlisi alır; küpler 28 gün sonra kırılıp dayanım ölçülür. Yolda çok bekleyen mikser geri gönderilir.',
     },
     {
+      tur: 'konusma', id: 'soguk-derz', baslik: 'Mikser yolda kaldı', usta: 'betoncu', terimler: ['soguk-derz'],
+      durumMetni: 'Temelin yarısı doldu. Sıradaki mikser bir saattir ortada yok, dökülen betonun yüzü donuklaşmaya başladı.',
+      ilk: 'a',
+      dugumler: {
+        a: {
+          soz: '“Köprüde kaza varmış abi, mikser bir saat daha gelmez. Dert etme, gelince kaldığı yerden üstüne dökeriz, kaynar gider.”',
+          secenekler: [
+            { id: 'dok', metin: 'Olur, gelince dökersiniz.', cevap: '“Kaynadı bile.” Arada ince bir çizgi kaldı, kimse üstünde durmadı.', kalite: 'kotu', etki: { bayrak: 'soguk-derz', hata: 'sogukDerz' } },
+            { id: 'ara', metin: 'Bekleyemeyiz. En yakın santralden mikser iste, ben de Nermin Hanım’ı arıyorum.', cevap: '“Kardeş santral var, yirmi dakikaya yolluyor.” Beton daha tutmamıştı. Vibratör alttaki betona daldırıldı, iki döküm birbirine karıştı.', kalite: 'iyi', etki: { guven: 1 } },
+            { id: 'bekle', metin: 'Ne kadar beklersek sorun olur?', cevap: '“Havaya bakar. Sıcakta çabuk tutar, soğukta geç.”', kalite: 'idare', sonraki: 'b' },
+          ],
+        },
+        b: {
+          soz: '“Tuttu galiba. Parmağımı bastırdım, iz kalmadı. Mikser de geldi. Ne yapalım?”',
+          secenekler: [
+            { id: 'durdur', metin: 'Üstüne dökmek yok. Nasıl devam edeceğimizi Nermin Hanım söylesin.', cevap: '“Geldi, baktı. Kenar pürüzlendirildi, yıkandı, tarif ettiği gibi devam ettik. Tutanağa da yazdı.”', kalite: 'iyi', etki: { gun: 1 } },
+            { id: 'su', metin: 'Biraz su serp, üstüne dök.', cevap: '“Serptim.” Islak yüzey parladı, ama iki beton birbirini tutmadı.', kalite: 'kotu', etki: { bayrak: 'soguk-derz', hata: 'sogukDerz' } },
+          ],
+        },
+      },
+      ders: 'Tutmaya başlamış betonun üstüne dökülen yeni beton ona kaynamaz, arada zayıf bir çizgi kalır. Buna soğuk derz denir. Döküm gününden önce santralle mikserlerin arasını ve yedek santrali konuş. Ara uzarsa nasıl devam edileceğini usta değil mühendis söyler.',
+      dayanak: 'TS 500: dökümde bırakılan derzler çizimle ve notla tanımlanır.',
+    },
+    {
       tur: 'konusma', id: 'temel-kur', baslik: 'Ertesi sabah', usta: 'kalipci', terimler: ['kur'],
       ilk: 'a',
       dugumler: {
@@ -227,6 +252,31 @@ export const temel: Bolum = {
       },
       ders: 'Betonu nemli tutmaya kür denir. Yaygın uygulama en az yedi gündür, sıcakta ve rüzgârda daha da önemlidir. Soğukta ise üstü örtülür, çünkü +5 °C altında beton neredeyse hiç sertleşmez.',
       dayanak: 'Bakım zorunluluğu: Türkiye Bina Deprem Yönetmeliği 2018, 7.2.5. Yedi gün, şantiyede yaygın uygulamadır.',
+    },
+    {
+      tur: 'konusma', id: 'yan-dolgu', baslik: 'Temelin yanı', usta: 'kepceci', terimler: ['koruma-levhasi'],
+      durumMetni: 'Temelin çevresinde, kalıpçının çalıştığı bir metrelik boşluk duruyor.',
+      ilk: 'a',
+      dugumler: {
+        a: {
+          soz: '“Makine buradayken şu çevreyi doldurayım abi. Kazıdan çıkan ne varsa, taşı molozu, kepçeyle iter geçerim. Yarım saatlik iş.”',
+          secenekler: [
+            { id: 'it', metin: 'İt gitsin, boşluk kapansın.', cevap: '“Kapandı bile.” Büyük bir taş, temelin yanını boydan boya çizdi.', kalite: 'kotu', etki: { bayrak: 'temel-nem', hata: 'yanDolgu' } },
+            { id: 'levha', metin: 'Moloz yok. Önce temelin yanına koruma levhası dayansın, sonra taşsız toprağı kat kat ser ve sıkıştır.', cevap: '“Levha ne ki… ha, yalıtımı taş çizmesin diye. Akıllıca.”', kalite: 'iyi', etki: { ek: { ad: 'Temel yanına koruma levhası', tutar: 9_000 }, gun: 1, guven: 1 } },
+            { id: 'sonra', metin: 'Acelesi var mı, sonra doldursak?', cevap: '“Yağmur yağarsa burası havuz olur, temelin dibi suda kalır.”', kalite: 'idare', sonraki: 'b' },
+          ],
+        },
+        b: {
+          soz: '“Dolduralım o zaman. Molozu da araya katayım mı? Kamyon parası vermezsin.”',
+          secenekler: [
+            { id: 'temiz', metin: 'Katma. Önce levha dayansın, temiz toprakla kat kat doldur.', cevap: '“Tamam, silindiri de getireyim o zaman.”', kalite: 'iyi', etki: { ek: { ad: 'Temel yanına koruma levhası', tutar: 9_000 }, gun: 1 } },
+            { id: 'kat', metin: 'Kat, kamyon parası cebimde kalsın.', cevap: '“Anlaştık.” Molozun içindeki demir parçaları temelin yanına yaslandı.', kalite: 'kotu', etki: { bayrak: 'temel-nem', hata: 'yanDolgu' } },
+          ],
+        },
+      },
+      ders: 'Su yalıtımı ince bir örtüdür; taş, moloz ve kepçenin ağzı onu yırtar. Önüne koruma ya da drenaj levhası konur, boşluk temiz malzemeyle kat kat sıkıştırılarak dolar. Sıkışmayan dolgu sonradan çöker, üstündeki yürüme yolunu da çökertir.',
+      dayanak: 'Binalarda Su Yalıtımı Yönetmeliği (RG 27 Ekim 2017, 30223) madde 12.',
+      hikaye: { metin: 'Evine yeni başlayan birine forumda verilen ilk öğütlerden biri şu olmuş: temelin yanını doldururken yalıtımı zedeleme, en çok dikkat isteyen yer orası.', kaynak: 'agaclar.net forumu' },
     },
   ],
 };
